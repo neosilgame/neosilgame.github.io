@@ -69,6 +69,9 @@ button.game small{display:block;font-size:13px;line-height:1.4;color:#523a86;mar
 button.link{background:none;box-shadow:none;color:#cdb6ff;font-size:14px;text-decoration:underline;padding:8px;margin:0}
 button:disabled{opacity:.55}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.28)}
+.tabs button{margin:0;min-width:134px;padding:10px 18px;font-size:16px;background:transparent;color:#fff;box-shadow:none}
+.tabs button[aria-selected=true]{background:#fff;color:#2c1068}
 .step{display:flex;align-items:center;gap:22px}
 .step button{width:56px;height:56px;padding:0;margin:0;font-size:30px;line-height:1}
 .step output{font-size:44px;font-weight:900;min-width:56px;font-variant-numeric:tabular-nums}
@@ -83,15 +86,20 @@ button:disabled{opacity:.55}
   <div class="kick">NEOSIL ATTACK</div>
   <h1>Desafio do Balcão</h1>
   <img class="hero" id="hero" alt="Sílvia e Sílvio comemorando">
+  <div class="tabs" role="tablist" aria-label="Acesso">
+    <button type="button" role="tab" id="tLogin" aria-selected="true">Entrar</button>
+    <button type="button" role="tab" id="tNew" aria-selected="false">Criar conta</button>
+  </div>
+  <p class="note" id="lHint">Já tem conta? Informe seu e-mail e sua senha.</p>
   <form id="fLogin" class="list" style="align-items:center" novalidate>
     <input id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="E-mail corporativo" aria-label="E-mail corporativo">
     <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="Senha de 4 números" aria-label="Senha de 4 números">
-    <input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Repita a senha" aria-label="Repita a senha" hidden>
+    <input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Confirmar senha" aria-label="Confirmar senha" hidden>
     <div class="warn" id="lWarn" role="alert"></div>
     <button id="bEnter" type="submit">Entrar</button>
   </form>
   <button class="link" id="bForgot">Esqueci minha senha</button>
-  <p class="note">Primeiro acesso? Informe seu e-mail e escolha a senha.<br>Protótipo pessoal, não é material oficial da marca.</p>
+  <p class="note">Protótipo pessoal, não é material oficial da marca.</p>
 </div></div>
 
 <div class="ov" id="stores"><div class="in">
@@ -356,16 +364,26 @@ function editPlayer(p){
 
 /* ---------- entrada ---------- */
 let creating=false;
-function resetLogin(){creating=false;$('pin2').hidden=true;$('pin2').value='';$('bEnter').textContent='Entrar';$('lWarn').textContent=''}
+function setTab(create){
+  creating=create;
+  $('tLogin').setAttribute('aria-selected',!create);$('tNew').setAttribute('aria-selected',create);
+  $('pin').value='';$('pin2').value='';$('pin2').hidden=!create;$('bForgot').hidden=create;
+  const label=create?'Criar senha de 4 números':'Senha de 4 números';
+  $('pin').placeholder=label;$('pin').setAttribute('aria-label',label);$('pin').autocomplete=create?'new-password':'current-password';
+  $('lHint').textContent=create?'Primeiro acesso: use seu e-mail corporativo e escolha uma senha.':'Já tem conta? Informe seu e-mail e sua senha.';
+  $('bEnter').textContent=create?'Criar conta':'Entrar';$('lWarn').textContent='';
+}
+$('tLogin').onclick=()=>setTab(false);
+$('tNew').onclick=()=>setTab(true);
 const emailValue=()=>$('email').value.trim().toLowerCase();
 const emailOk=e=>/^[a-z0-9._+-]+@(underskin|ems)\.com\.br$/.test(e);
 const DOMAIN='Use seu e-mail @underskin.com.br ou @ems.com.br.';
 async function enter(session){
   ls.set('dbc_session',{token:session.token,email:session.email});ls.del('dbc_data');ls.del('dbc_ctx');ctx={};
-  $('pin').value='';resetLogin();await DBC.sync();show('stores');
+  setTab(false);await DBC.sync();show('stores');
 }
 const LOCK='Muitas tentativas. Aguarde 15 minutos.';
-$('email').addEventListener('input',resetLogin);
+$('email').addEventListener('input',()=>{$('lWarn').textContent=''});
 for(const id of ['pin','pin2','e1','e2'])$(id).addEventListener('input',e=>{if(e.target.inputMode==='numeric')e.target.value=e.target.value.replace(/\D/g,'')});
 $('fLogin').onsubmit=ev=>{ev.preventDefault();guard(async()=>{
   const e=emailValue(),pin=$('pin').value,w=m=>{$('lWarn').textContent=m};
@@ -374,10 +392,11 @@ $('fLogin').onsubmit=ev=>{ev.preventDefault();guard(async()=>{
   if(creating&&$('pin2').value!==pin)return w('As senhas não são iguais.');
   const r=await DBC.rpc('api_enter',{p_email:e,p_pin:pin,p_create:creating});
   if(r.status==='ok')return enter(r);
-  if(r.status==='new'){creating=true;$('pin2').hidden=false;$('bEnter').textContent='Criar acesso';$('pin2').focus();return w('Primeiro acesso: repita a senha para criar.')}
+  if(r.status==='new')return w('Este e-mail ainda não tem conta. Toque em "Criar conta".');
+  if(r.status==='exists')return w('Este e-mail já tem conta. Toque em "Entrar".');
   if(r.status==='temp')return newPin(e,pin);
   if(r.status==='wrong')return w('Senha incorreta.'+(r.left?` Restam ${r.left} tentativas.`:''));
-  w({locked:LOCK,domain:DOMAIN,offline:OFF,full:'Limite de cadastros atingido.'}[r.status]||'Não foi possível entrar.');
+  w({locked:LOCK,domain:DOMAIN,offline:OFF,full:'Limite de cadastros atingido.'}[r.status]||(creating?'Não foi possível criar a conta.':'Não foi possível entrar.'));
 })};
 function newPin(email,temp){
   const f={ph:'',type:'password',max:4,numeric:true};
