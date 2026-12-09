@@ -20,6 +20,13 @@ header{width:100%;max-width:520px;display:grid;grid-template-columns:44px 1fr 44
 #msg.bad{color:#ffb4b4}#msg.good{color:#ffd466}
 #wrap{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
 canvas{display:block}
+#joy{display:none;flex:none;position:relative;width:128px;height:128px;margin-top:6px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid #a87df5;touch-action:none}
+#joy i{position:absolute;font-style:normal;font-size:15px;color:#cdb6ff;pointer-events:none}
+#joy .u{top:5px;left:50%;transform:translateX(-50%)}#joy .d{bottom:5px;left:50%;transform:translateX(-50%)}
+#joy .l{left:9px;top:50%;transform:translateY(-50%)}#joy .r{right:9px;top:50%;transform:translateY(-50%)}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#e9dcff,#a87df5 55%,#6b2fc4);box-shadow:0 5px 12px rgba(0,0,0,.45);pointer-events:none}
+.touch #joy{display:block}
+@media (max-height:640px){#joy{width:104px;height:104px;margin-top:2px}#knob{width:44px;height:44px;margin:-22px 0 0 -22px}.slot{height:28px}#slots{margin-top:4px}#msg{margin-top:2px}}
 .ov{position:fixed;inset:0;z-index:5;display:none;overflow:auto;background:rgba(22,6,60,.96);padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);text-align:center;touch-action:pan-y}
 .ov.on{display:flex}
 .in{margin:auto;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -48,10 +55,11 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
   <div id="slots"></div>
   <div id="msg"></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="joy" aria-label="Joystick"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i><div id="knob"></div></div>
 </div>
 
 <section class="ov on" id="start"><div class="in">
-  <div class="tagp">PROTÓTIPO 0.1 · SÓ PARA TESTE</div>
+  <div class="tagp">PROTÓTIPO 0.2 · SÓ PARA TESTE</div>
   <h1>Labirinto da Fórmula</h1>
   <p>Fase <b>Comprimido</b>. Memorize a composição:</p>
   <div class="comp"><b>Si⁺ Biobetter</b><b>Biotina</b><b>Zinco</b><b>1 ao dia</b></div>
@@ -59,7 +67,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
     <button id="wS" class="sel"><img src="lab/silvia.webp" alt="">Sílvia</button>
     <button id="wO"><img src="lab/silvio.webp" alt="">Sílvio</button>
   </div>
-  <p><b>Deslize o dedo</b> para andar. Pegue os 4 itens certos para abrir o produto no centro.<br>Item errado ou vilão: <b>+5 s</b>.</p>
+  <p><b id="howTo">Use as setas do teclado</b> para andar. Pegue os 4 itens certos para abrir o produto no centro.<br>Item errado ou vilão: <b>+5 s</b>.</p>
   <button class="go" id="bStart">Começar</button>
 </div></section>
 
@@ -98,7 +106,9 @@ const RIGHT=[['Si⁺','Biobetter'],['Biotina'],['Zinco'],['1 ao','dia']];
 /* o Silício orgânico (do shampoo e do condicionador) aparece sempre: é o que mais confunde com o Si⁺ Biobetter */
 const FIXED=['Silício','orgânico'],OTHERS=[['Capixyl'],['Bio-','ecólia'],['pH','4,0–4,5'],['Exosso-','mos'],['Bio-','elixir'],['2x ao','dia']];
 const DIRS=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
-const LIMIT=120,PENALTY=5,SPEED=4.3,POWER=8;
+const LIMIT=120,PENALTY=5,SPEED=4.3,POWER=8,TOL=.45; /* TOL: quanto dá para passar da abertura (em casas) e ainda entrar */
+const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+if(TOUCH){document.documentElement.classList.add('touch');$('howTo').textContent='Use o joystick'}
 const open=(x,y)=>y>=0&&y<ROWS&&x>=0&&x<COLS&&MAP[y][x]==='.';
 
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
@@ -317,9 +327,35 @@ function loop(now){
 }
 
 /* controles */
-function turn(i){if(G&&(G.state==='play'||G.state==='count'))G.want=DIRS[i]}
+/* curva atrasada: se acabou de passar por uma abertura no lado pedido, volta ao centro dela e entra */
+function lateTurn(w){
+  const m=G.me,d=m.d;
+  if(!d||(d.x!==0)===(w.x!==0))return;
+  const bx=d.x>0?Math.floor(m.x):d.x<0?Math.ceil(m.x):Math.round(m.x);
+  const by=d.y>0?Math.floor(m.y):d.y<0?Math.ceil(m.y):Math.round(m.y);
+  const past=Math.abs(m.x-bx)+Math.abs(m.y-by);
+  if(past>1e-6&&past<=TOL&&open(bx+w.x,by+w.y)){m.x=bx;m.y=by;m.d=w}
+}
+function turn(i){
+  if(!G||(G.state!=='play'&&G.state!=='count'))return;
+  const w=DIRS[i],fresh=G.want!==w;G.want=w;
+  if(fresh&&G.state==='play')lateTurn(w);
+}
+/* joystick: segurar numa direção vale até soltar ou mudar */
+const joy=$('joy'),knob=$('knob');let joyId=null;
+function joyMove(e){
+  const b=joy.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
+  const len=Math.hypot(dx,dy),max=b.width*.3,k=len>max?max/len:1;
+  knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
+  if(len<12)return;
+  turn(Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3));
+}
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;knob.style.transform=''}}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();audio();joyId=e.pointerId;try{joy.setPointerCapture(joyId)}catch(_){}joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 let touch=null;
-$('app').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();touch={x:e.clientX,y:e.clientY,id:e.pointerId}});
+$('app').addEventListener('pointerdown',e=>{if(e.target.closest('button,#joy'))return;audio();touch={x:e.clientX,y:e.clientY,id:e.pointerId}});
 $('app').addEventListener('pointermove',e=>{
   if(!touch||e.pointerId!==touch.id)return;
   const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
@@ -337,7 +373,7 @@ function begin(){
   $('start').classList.remove('on');$('end').classList.remove('on');$('count').classList.add('on');G.state='count';
   const steps=['3','2','1','Já!'];let i=0;
   (function next(){
-    if(i===steps.length){$('count').classList.remove('on');G.state='play';say('Deslize o dedo para andar');return}
+    if(i===steps.length){$('count').classList.remove('on');G.state='play';say(TOUCH?'Use o joystick para andar':'Use as setas para andar');return}
     $('cN').textContent=steps[i];tone(i<3?660:990,.14);i++;countT=setTimeout(next,i===4?400:650);
   })();
 }
