@@ -312,7 +312,7 @@ let cur=0,next=0,aimX=MID,aiming=false,cool=0,combo=0,comboT=0,seen=new Set(),as
 let panel=null,panelQ=[],crosses=0,phaseT=0,held=0,pace=0,rng=Math.random,bag=[];
 const radius=l=>BASE[l]*GROW[phase];
 /* atrito entre peças e no fundo; tempo máximo acima do limite */
-let FR=.4,FF=.35,GRACE=2,PEN_MIN=.3;
+let FR=.1,FF=.08,GRACE=2,PEN_MIN=.3; /* atrito baixo: as bolhas rolam e escorregam umas sobre as outras */
 /* ritmo: [tipo, duração em segundos]; igual para todos os participantes */
 const PACES=[{n:'NORMAL',lim:4,g:1,cool:.48,col:'#cdb6ff'},{n:'RÁPIDO',lim:2.5,g:2,cool:.36,col:'#ffd23f'},{n:'MUITO RÁPIDO',lim:1.5,g:3.3,cool:.28,col:'#ff8a1f'}];
 const WAVE=[[0,10],[1,8],[0,8],[2,6]];
@@ -666,9 +666,9 @@ loadAll().then(()=>{resize();requestAnimationFrame(loop)});
 /* acesso para testes automáticos */
 window.__t={tune(o){if(o.fr!=null)FR=o.fr;if(o.ff!=null)FF=o.ff;if(o.grace!=null)GRACE=o.grace;if(o.pm!=null)PEN_MIN=o.pm;if(o.grow)o.grow.forEach((v,i)=>GROW[i]=v);if(o.bag)BAG=o.bag;if(o.base)o.base.forEach((v,i)=>BASE[i]=v);if(o.line){LINE=o.line;resize()}},get s(){return{panel:panel&&panel.l,panelQ:panelQ.length,seen:seen.size,review:review&&review.i,state,phase,balls,cur,next,pace,held,phaseT,cool,playTime,penalty,misses,crosses,dangerMax,box,player,overflows}},step(n){for(let i=0;i<n;i++)update(1/60)},aim(x){aimX=x},drop:dropBall,radius,spawnY,intro,begin,finale};
 </script>
-<script src="version.js?v=1.6"></script>
-<script src="app.js?v=1.6" onerror="location.replace('index.html')"></script>
-<script src="fx.js?v=1.6" onerror="location.replace('index.html')"></script>
-<script src="game.js?v=1.6" data-game="hair" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=1.7"></script>
+<script src="app.js?v=1.7" onerror="location.replace('index.html')"></script>
+<script src="fx.js?v=1.7" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=1.7" data-game="hair" onerror="location.replace('index.html')"></script>
 </body>
 </html>
