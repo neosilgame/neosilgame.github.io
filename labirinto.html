@@ -57,7 +57,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
 </div>
 
 <section class="ov on" id="start"><div class="in">
-  <div class="tagp">PROTÓTIPO 0.5 · SÓ PARA TESTE</div>
+  <div class="tagp">PROTÓTIPO 0.6 · SÓ PARA TESTE</div>
   <h1>Labirinto da Fórmula</h1>
   <p>Quatro fases: <b>Shampoo, Condicionador, Sérum e Comprimido</b>.</p>
   <div class="who">
@@ -101,7 +101,7 @@ const MAP=[
  "#.#.###.#.#",
  "#.#.....#.#",
  "#.###.###.#",
- "#.#.....#.#",
+ "...........",
  "#.#.#.#.#.#",
  "#...#.#...#",
  "###.#.#.###",
@@ -129,7 +129,9 @@ const DIRS=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
 const LIMIT=120,PENALTY=5,SPEED=4.3,TOL=.45; /* TOL: quanto dá para passar da abertura (em casas) e ainda entrar */
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(TOUCH)$('howTo').textContent='Deslize o dedo';
-const open=(x,y)=>y>=0&&y<ROWS&&x>=0&&x<COLS&&MAP[y][x]==='.';
+const wrap=x=>(x+COLS)%COLS; /* túnel: sai por um lado e entra pelo outro */
+const gap=(a,b)=>{const dx=Math.abs(a.x-b.x);return Math.hypot(Math.min(dx,COLS-dx),a.y-b.y)};
+const open=(x,y)=>y>=0&&y<ROWS&&MAP[y][wrap(x)]==='.';
 
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
 const pics=PHASES.map(p=>{const i=new Image();i.src=p.img;return i});
@@ -183,13 +185,13 @@ function advance(a,dist,choose){
   let guard=0;
   while(dist>1e-6&&guard++<8){
     const cx=Math.round(a.x),cy=Math.round(a.y),at=Math.abs(a.x-cx)<1e-6&&Math.abs(a.y-cy)<1e-6;
-    if(at){a.x=cx;a.y=cy;choose(a);if(!a.d||!open(cx+a.d.x,cy+a.d.y)){a.d=null;return}}
-    else if(!a.d){a.x=cx;a.y=cy;return}   /* proteção: nunca ficar parado entre duas casas */
+    if(at){a.x=wrap(cx);a.y=cy;choose(a);if(!a.d||!open(cx+a.d.x,cy+a.d.y)){a.d=null;return}}
+    else if(!a.d){a.x=wrap(cx);a.y=cy;return}   /* proteção: nunca ficar parado entre duas casas */
     const tx=a.d.x>0?Math.floor(a.x+1e-6)+1:a.d.x<0?Math.ceil(a.x-1e-6)-1:a.x;
     const ty=a.d.y>0?Math.floor(a.y+1e-6)+1:a.d.y<0?Math.ceil(a.y-1e-6)-1:a.y;
     const left=Math.abs(tx-a.x)+Math.abs(ty-a.y),step=Math.min(left,dist);
     a.x+=a.d.x*step;a.y+=a.d.y*step;dist-=step;
-    if(step===left){a.x=tx;a.y=ty;arrive(a)}
+    if(step===left){a.x=wrap(tx);a.y=ty;arrive(a)}
   }
 }
 function arrive(a){
@@ -207,20 +209,21 @@ function arrive(a){
 }
 /* direção desejada: o jogador pode virar assim que houver caminho; voltar vale na hora */
 function steer(a){const w=G.want;if(w&&open(a.x+w.x,a.y+w.y))a.d=w}
-function path(from,to){ /* primeiro passo do caminho mais curto */
-  const key=(x,y)=>y*COLS+x,seen=new Set([key(from.x,from.y)]),q=[];
-  for(const d of DIRS){const x=from.x+d.x,y=from.y+d.y;if(open(x,y)){q.push({x,y,d});seen.add(key(x,y))}}
-  for(let h=0;h<q.length;h++){const n=q[h];if(n.x===to.x&&n.y===to.y)return n.d;
-    for(const d of DIRS){const x=n.x+d.x,y=n.y+d.y;if(open(x,y)&&!seen.has(key(x,y))){seen.add(key(x,y));q.push({x,y,d:n.d})}}}
+function path(from,to){ /* primeiro passo do caminho mais curto, contando o túnel */
+  const key=(x,y)=>y*COLS+x,start=wrap(from.x),seen=new Set([key(start,from.y)]),q=[];
+  const add=(x,y,d)=>{x=wrap(x);if(open(x,y)&&!seen.has(key(x,y))){seen.add(key(x,y));q.push({x,y,d})}};
+  for(const d of DIRS)add(start+d.x,from.y+d.y,d);
+  for(let h=0;h<q.length;h++){const n=q[h];if(n.x===wrap(to.x)&&n.y===to.y)return n.d;
+    for(const d of DIRS)add(n.x+d.x,n.y+d.y,n.d)}
   return null;
 }
 function think(f){
-  const x=f.x,y=f.y,me={x:Math.round(G.me.x),y:Math.round(G.me.y)};
+  const x=f.x,y=f.y,me={x:wrap(Math.round(G.me.x)),y:Math.round(G.me.y)};
   let opts=DIRS.filter(d=>open(x+d.x,y+d.y));
   const fwd=opts.filter(d=>!f.d||d.x!==-f.d.x||d.y!==-f.d.y);if(fwd.length)opts=fwd;
-  if(G.power>0){opts.sort((a,b)=>Math.hypot(x+b.x-me.x,y+b.y-me.y)-Math.hypot(x+a.x-me.x,y+a.y-me.y));f.d=Math.random()<.45?opts[0]:opts[Math.random()*opts.length|0];return}
+  if(G.power>0){opts.sort((a,b)=>gap({x:x+b.x,y:y+b.y},me)-gap({x:x+a.x,y:y+a.y},me));f.d=Math.random()<.45?opts[0]:opts[Math.random()*opts.length|0];return}
   let target=me;
-  if(f.ahead&&G.me.d){const t={x:me.x+G.me.d.x*2,y:me.y+G.me.d.y*2};if(open(t.x,t.y))target=t}
+  if(f.ahead&&G.me.d){const t={x:wrap(me.x+G.me.d.x*2),y:me.y+G.me.d.y*2};if(open(t.x,t.y))target=t}
   const best=path({x,y},target),smart=f.chase;
   f.d=best&&opts.includes(best)&&Math.random()<smart?best:opts[Math.random()*opts.length|0];
 }
@@ -236,7 +239,7 @@ function update(dt){
   for(const f of G.foes){
     if(f.gone)continue;
     if(G.wait<=0)advance(f,f.speed*(G.power>0?.5:1)*dt,think);
-    if(Math.hypot(f.x-m.x,f.y-m.y)<.65){
+    if(gap(f,m)<.65){
       if(G.power>0){f.gone=true;G.out++;sOut();G.bursts.push({x:f.x,y:f.y,t:0});const rest=G.foes.filter(g=>!g.gone);say(rest.length?`${f.name} fora! Falta: ${rest.map(g=>g.name).join(' e ')}`:`${f.name} fora!`,'good',999)}
       else if(G.safe<=0){G.hits++;G.time+=PENALTY;sHit();say(`${f.name} te pegou · +5 s`,'bad');
         Object.assign(m,{x:HOME.x,y:HOME.y,d:null});G.want=null;G.safe=2;G.wait=1.2;
@@ -364,12 +367,16 @@ function hero(t){
   if(img.complete&&img.naturalWidth)c.drawImage(img,-s/2,-s/2,s,s);
   c.restore();
 }
+function across(a,paint){ /* no túnel, desenha também a metade que aparece do outro lado */
+  paint();
+  if(a.x>COLS-1||a.x<0){c.save();c.translate((a.x<0?COLS:-COLS)*T,0);paint();c.restore()}
+}
 function draw(t){
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cv.width,cv.height);
   walls();product(t);
   for(const it of G.items)chip(it,t);
-  for(const f of G.foes)foe(f,t);
-  hero(t);
+  for(const f of G.foes)across(f,()=>foe(f,t));
+  across(G.me,()=>hero(t));
   for(const b of G.bursts){ /* estouro quando um vilão é combatido */
     if(b.t>.6)continue;c.save();c.translate(px(b.x),px(b.y));c.globalAlpha=1-b.t/.6;c.fillStyle='#ffd466';
     for(let i=0;i<10;i++){const a=i*Math.PI/5,d=T*(.2+b.t*2.4);c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,T*.1,0,7);c.fill()}
