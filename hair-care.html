@@ -312,7 +312,7 @@ let cur=0,next=0,aimX=MID,aiming=false,cool=0,combo=0,comboT=0,seen=new Set(),as
 let panel=null,panelQ=[],crosses=0,phaseT=0,held=0,pace=0,rng=Math.random,bag=[];
 const radius=l=>BASE[l]*GROW[phase];
 /* atrito entre peças e no fundo; tempo máximo acima do limite */
-let FR=.1,FF=.08,GRACE=2,PEN_MIN=.3; /* atrito baixo: as bolhas rolam e escorregam umas sobre as outras */
+let UP=1.4,FR=.1,FF=.08,GRACE=2,PEN_MIN=.3; /* atrito baixo: as bolhas rolam e escorregam umas sobre as outras */
 /* ritmo: [tipo, duração em segundos]; igual para todos os participantes */
 const PACES=[{n:'NORMAL',lim:4,g:1,cool:.48,col:'#cdb6ff'},{n:'RÁPIDO',lim:2.5,g:2,cool:.36,col:'#ffd23f'},{n:'MUITO RÁPIDO',lim:1.5,g:3.3,cool:.28,col:'#ff8a1f'}];
 const WAVE=[[0,10],[1,8],[0,8],[2,6]];
@@ -364,7 +364,8 @@ function merge(a,b){
   sMerge(l,combo);if(l>=3)shake=.22;
   try{navigator.vibrate&&navigator.vibrate(l>=4?35:12)}catch(e){}
   if(l===5){win(x,y);return}
-  const n=newBall(x,y,l,((a.x-a.px)+(b.x-b.px))*60,((a.y-a.py)+(b.y-b.py))*60-50);
+  /* a peça nova herda a média da velocidade das duas (não a soma) e nunca sai para cima: sem salto */
+  const n=newBall(x,y,l,((a.x-a.px)+(b.x-b.px))*30,Math.max(0,((a.y-a.py)+(b.y-b.py))*30));
   n.born=.22;n.age=.5;n.hit=true;n.land=-.45;balls.push(n); /* peça recém-fundida tem tempo de assentar */
   if(showItem(l))sNew();
 }
@@ -478,6 +479,7 @@ function physics(dt){
     for(const b of balls){
       let vx=(b.x-b.px)*.996,vy=(b.y-b.py)*.996;
       const m=Math.hypot(vx,vy),MAX=6;if(m>MAX){vx*=MAX/m;vy*=MAX/m}
+      if(vy<-UP)vy=-UP; /* limite de subida: a peça empurrada não dá salto alto */
       b.px=b.x;b.py=b.y;b.x+=vx;b.y+=vy+1500*h*h*(b.hit?1:b.fall);
     }
     for(let it=0;it<3;it++){
@@ -664,11 +666,11 @@ resize();
 cloudInit();
 loadAll().then(()=>{resize();requestAnimationFrame(loop)});
 /* acesso para testes automáticos */
-window.__t={tune(o){if(o.fr!=null)FR=o.fr;if(o.ff!=null)FF=o.ff;if(o.grace!=null)GRACE=o.grace;if(o.pm!=null)PEN_MIN=o.pm;if(o.grow)o.grow.forEach((v,i)=>GROW[i]=v);if(o.bag)BAG=o.bag;if(o.base)o.base.forEach((v,i)=>BASE[i]=v);if(o.line){LINE=o.line;resize()}},get s(){return{panel:panel&&panel.l,panelQ:panelQ.length,seen:seen.size,review:review&&review.i,state,phase,balls,cur,next,pace,held,phaseT,cool,playTime,penalty,misses,crosses,dangerMax,box,player,overflows}},step(n){for(let i=0;i<n;i++)update(1/60)},aim(x){aimX=x},drop:dropBall,radius,spawnY,intro,begin,finale};
+window.__t={tune(o){if(o.up!=null)UP=o.up;if(o.fr!=null)FR=o.fr;if(o.ff!=null)FF=o.ff;if(o.grace!=null)GRACE=o.grace;if(o.pm!=null)PEN_MIN=o.pm;if(o.grow)o.grow.forEach((v,i)=>GROW[i]=v);if(o.bag)BAG=o.bag;if(o.base)o.base.forEach((v,i)=>BASE[i]=v);if(o.line){LINE=o.line;resize()}},get s(){return{panel:panel&&panel.l,panelQ:panelQ.length,seen:seen.size,review:review&&review.i,state,phase,balls,cur,next,pace,held,phaseT,cool,playTime,penalty,misses,crosses,dangerMax,box,player,overflows}},step(n){for(let i=0;i<n;i++)update(1/60)},aim(x){aimX=x},drop:dropBall,radius,spawnY,intro,begin,finale};
 </script>
-<script src="version.js?v=1.7"></script>
-<script src="app.js?v=1.7" onerror="location.replace('index.html')"></script>
-<script src="fx.js?v=1.7" onerror="location.replace('index.html')"></script>
-<script src="game.js?v=1.7" data-game="hair" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=1.8"></script>
+<script src="app.js?v=1.8" onerror="location.replace('index.html')"></script>
+<script src="fx.js?v=1.8" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=1.8" data-game="hair" onerror="location.replace('index.html')"></script>
 </body>
 </html>

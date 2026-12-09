@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 const LOG=[
+  ['1.8','09/12/2026','Hair Care: removido o salto alto das bolhas, principalmente depois de uma fusão.'],
   ['1.7','09/12/2026','Hair Care: as bolhas agora rolam e deslizam umas sobre as outras, em vez de grudar.'],
   ['1.6','09/12/2026','Novo jogo: Labirinto da Fórmula, com jogador, pontos e ranking da loja.'],
   ['1.5','08/12/2026','Pontos por participante e pontuação da loja; versão visível no site.'],
