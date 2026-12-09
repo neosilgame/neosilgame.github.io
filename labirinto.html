@@ -57,7 +57,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
 </div>
 
 <section class="ov on" id="start"><div class="in">
-  <div class="tagp">PROTÓTIPO 0.4 · SÓ PARA TESTE</div>
+  <div class="tagp">PROTÓTIPO 0.5 · SÓ PARA TESTE</div>
   <h1>Labirinto da Fórmula</h1>
   <p>Quatro fases: <b>Shampoo, Condicionador, Sérum e Comprimido</b>.</p>
   <div class="who">
@@ -92,24 +92,25 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+/* corredores de uma casa: nada de fresta em diagonal nem sala aberta */
 const MAP=[
  "###########",
  "#.........#",
- "#.##.#.##.#",
- "#.#..#..#.#",
- "#...###...#",
- "##.#...#.##",
- "#....#....#",
+ "#.#.###.#.#",
  "#.#.....#.#",
- "#....#....#",
- "##.#...#.##",
- "#...###...#",
- "#.#..#..#.#",
- "#.##.#.##.#",
+ "#.#.###.#.#",
+ "#.#.....#.#",
+ "#.###.###.#",
+ "#.#.....#.#",
+ "#.#.#.#.#.#",
+ "#...#.#...#",
+ "###.#.#.###",
+ "#...#.#...#",
+ "#.#.#.#.#.#",
  "#.........#",
  "###########"];
 const COLS=11,ROWS=15,CENTER={x:5,y:7},HOME={x:5,y:13},FOE_HOME=[{x:4,y:1},{x:6,y:1}];
-const SPOTS=[[1,1],[9,1],[1,6],[9,6],[1,8],[9,8],[1,13],[9,13]];
+const SPOTS=[[1,1],[9,1],[1,5],[9,5],[1,9],[9,9],[1,13],[9,13]];
 const IT={so:['Silício','orgânico'],cx:['Capixyl'],bio:['Bio-','ecólia'],ph56:['pH','5,0–6,0'],bx:['Bio-','elixir'],ph45:['pH','4,0–4,5'],
   sb:['Silício','bio-','funcional'],ex:['Exosso-','mos'],ph55:['pH','5,0–5,5'],x2:['2x ao','dia'],bb:['Si⁺','Biobetter'],bt:['Biotina'],zn:['Zinco'],d1:['1 ao','dia']};
 const NAME={so:'Silício orgânico',cx:'Capixyl',bio:'Bioecólia',ph56:'pH 5,0–6,0',bx:'Bioelixir',ph45:'pH 4,0–4,5',sb:'Silício biofuncional',ex:'Exossomos',ph55:'pH 5,0–5,5',x2:'2x ao dia',bb:'Si⁺ Biobetter',bt:'Biotina',zn:'Zinco',d1:'1 ao dia'};
@@ -169,7 +170,7 @@ function reset(){
   const bag=shuffle([...P.right.map((k,i)=>({l:IT[k],k,i,ok:true})),...[P.trap,...shuffle(others).slice(0,3)].map(k=>({l:IT[k],k,ok:false}))]);
   G={state:'idle',time:0,got:[false,false,false,false],items:SPOTS.map((p,k)=>({x:p[0],y:p[1],...bag[k]})),
     me:actor(HOME,SPEED),want:null,safe:0,power:0,taken:false,out:0,hits:0,errors:0,wait:1.5,bursts:[],
-    foes:P.foes.map((f,i)=>({...actor(FOE_HOME[i],i?2.7:3.1),...f,chase:i?.55:.72,ahead:i>0,gone:false}))};
+    foes:P.foes.map((f,i)=>({...actor(FOE_HOME[i],i?2.4:2.8),...f,chase:i?.55:.72,ahead:i>0,gone:false}))};
 }
 function say(t,cls,dur=2){const m=$('msg');m.textContent=t;m.className=cls||'';msgT=dur}
 const fmt=s=>{const t=Math.floor(s*10+1e-6),m=Math.floor(t/600),x=Math.floor(t/10)%60;return `${m}:${String(x).padStart(2,'0')},${t%10}`};
@@ -287,7 +288,7 @@ const px=x=>(x+.5-.2)*T;
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function walls(){
   c.lineCap='round';
-  for(const [width,color] of [[T*.42,'#a87df5'],[T*.28,'#2d1270']]){
+  for(const [width,color] of [[T*.64,'#a87df5'],[T*.48,'#2d1270']]){
     c.strokeStyle=color;c.lineWidth=width;c.beginPath();
     for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
       if(MAP[y][x]!=='#')continue;
