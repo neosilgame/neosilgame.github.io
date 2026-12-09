@@ -102,6 +102,9 @@ button.opt:disabled{cursor:default}
 @media (max-height:620px){#start .hero{max-height:15vh}}
 @media (max-height:800px){#final .hero{display:none}}
 </style>
+<style>/* a tela inicial só aparece depois de o jogador ser carregado */
+#pName,#pWarn{display:none}
+html:not(.pronto) #start>*{visibility:hidden}</style>
 </head>
 <body>
 <div id="app"><div id="stage">
@@ -495,8 +498,8 @@ drawMute();$('startImg').src=IMG.m4||'';
 window.__t={get s(){return{state,screen,moves,elapsed,sel,done:done.slice(),pots:pots.map(p=>p.map(b=>b.k)),G,rank}},skip(sec){t0-=sec*1000;tick()},skipStudy(sec){sT0-=sec*1000;tick()},
   center(p,j){const s=pots[p];const k=j==null?s.length-1:j;const q=slotPos(p,Math.max(0,k)),r=$('board').getBoundingClientRect();return{x:r.left+q.x+G.d/2,y:r.top+q.y+G.d/2}}};
 </script>
-<script src="app.js?v=2"></script>
-<script src="fx.js?v=1"></script>
-<script src="game.js?v=3" data-game="comp"></script>
+<script src="app.js?v=2" onerror="location.replace('index.html')"></script>
+<script src="fx.js?v=1" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=4" data-game="comp" onerror="location.replace('index.html')"></script>
 </body>
 </html>

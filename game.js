@@ -20,7 +20,7 @@ const originalHome=home;home=function(){DBFX.stop();originalHome();fill()};
 el('bStart').onclick=()=>{audio();DBFX.intro(()=>GAME==='hair'?newMatch():register())};
 /* recorde: melhor que todos os tempos já salvos na loja */
 const beats=(time,list)=>ranked&&list.length>0&&time<list[0].time;
-const input=el('pName');input.style.display='none';el('pWarn').style.display='none';fill();
+const input=el('pName');fill();
 const who=document.createElement('p');who.className='claim';
 who.textContent=ranked?`${ctx.storeName} · Vez de ${ctx.playerName} (${round.done.length+1} de ${round.done.length+round.queue.length})`:`${ctx.storeName} · Partida rápida (não entra no ranking)`;
 input.before(who);
@@ -104,5 +104,6 @@ if(GAME==='hair'){
   openRank=function(from){rank=board();originalOpen(from)};
   el('rankv').querySelector('.txt').textContent=`${ctx.storeName} · menor tempo vence; no empate, menos jogadas.`;
 }
+document.documentElement.classList.add('pronto');
 DBC.sync();
 })();
