@@ -61,6 +61,12 @@ function place(list){
   const i=list.findIndex(e=>e.id===ctx.player);
   return i<0?'':`${i+1}º lugar de ${list.length} na loja`;
 }
+const score=document.createElement('p');score.className='claim';el('fPlace').after(score);
+function showPoints(time){
+  if(!ranked||time==null){score.textContent='';return}
+  const loja=DBC.score(ctx.store),me=loja.list.find(p=>p.id===ctx.player);
+  score.textContent=`Esta partida: ${DBC.points(GAME,time)} pontos · ${name}: ${me?me.total:0} · Loja: ${loja.total.toLocaleString('pt-BR')}`;
+}
 function message(time,list){
   const best=list.find(e=>e.id===ctx.player);
   if(!best)return'';
@@ -77,8 +83,8 @@ if(GAME==='hair'){
     if(entry)DBFX.party({record,delay:1});
     if(ranked&&entry){
       DBC.addResult(ctx.player,GAME,entry.time,0);turnDone(entry.time,0);
-      const list=board();$('fPlace').textContent=message(entry.time,list);renderRank($('fRank'),list,5,ctx.player);
-    }else{$('fPlace').textContent='Partida rápida: não entra no ranking.';$('fRank').innerHTML=''}
+      const list=board();$('fPlace').textContent=message(entry.time,list);showPoints(entry.time);renderRank($('fRank'),list,5,ctx.player);
+    }else{$('fPlace').textContent='Partida rápida: não entra no ranking.';$('fRank').innerHTML='';showPoints(null)}
     if(!ranked)$('fName').textContent='Parabéns!';
   };
   where=()=>{};
@@ -99,6 +105,7 @@ if(GAME==='hair'){
     if(ranked)turnDone(concluded?time:null,moved);
     if(!ranked){$('fRank').innerHTML='';$('fPlace').textContent='Partida rápida: não entra no ranking.';if(concluded)$('fName').textContent='Parabéns!';else $('fName').textContent='Quase lá!'}
     else if(concluded)$('fPlace').textContent=message(time,rank);
+    showPoints(ranked&&concluded?time:null);
     concluded=false;
   };
   openRank=function(from){rank=board();originalOpen(from)};

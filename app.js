@@ -58,11 +58,25 @@ function ranking(storeId,game){
   }
   return [...best.values()].sort((a,b)=>a.time-b.time||a.moves-b.moves);
 }
+/* pontos: 100 por concluir + até 100 por rapidez.
+   [segundos com bônus máximo, segundos a partir dos quais não há bônus] — valores provisórios, calibrar com tempos reais */
+const SPEED={comp:[60,300],hair:[180,600]};
+function points(game,time){const [top,zero]=SPEED[game];return 100+Math.round(100*Math.max(0,Math.min(1,(zero-time)/(zero-top))))}
+/* melhor pontuação de cada participante em cada jogo; a loja é a soma de todos */
+function score(storeId){
+  const people=new Map();
+  for(const game of ['hair','comp'])for(const e of ranking(storeId,game)){
+    const p=people.get(e.id)||{id:e.id,name:e.name,total:0};
+    p[game]=points(game,e.time);p.total+=p[game];people.set(e.id,p);
+  }
+  const list=[...people.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'pt-BR'));
+  return {list,total:list.reduce((s,p)=>s+p.total,0)};
+}
 function addResult(player,game,time,moves){
   const q=ls.get('dbc_queue')||[];
   q.push({id:uuid(),email:(session()||{}).email,player,game,time,moves:moves||0});
   ls.set('dbc_queue',q);flush();
 }
 window.addEventListener('online',()=>{if(token())flush()});
-window.DBC={ls,uuid,rpc,call,session,token,toLogin,data,sync,flush,ranking,addResult,pending:()=>mine().length};
+window.DBC={ls,uuid,rpc,call,session,token,toLogin,data,sync,flush,ranking,points,score,addResult,pending:()=>mine().length};
 })();

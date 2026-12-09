@@ -1,0 +1,24 @@
+/* versão publicada: atualizar a cada mudança no site (também o ?v= nos arquivos .html) */
+(function(){
+"use strict";
+const LOG=[
+  ['1.5','08/12/2026','Pontos por participante e pontuação da loja; versão visível no site.'],
+  ['1.4','08/12/2026','Correção: a tela antiga de nome não aparece mais ao carregar o jogo.'],
+  ['1.3','08/12/2026','Abertura com a Sílvia de bicicleta, comemorações e sons.'],
+  ['1.2','08/12/2026','Página inicial com as abas Entrar e Criar conta.'],
+  ['1.1','08/12/2026','Ranqueada em rodada, com vários jogadores.'],
+  ['1.0','08/12/2026','Acesso com e-mail corporativo, lojas e ranking por loja.']
+];
+window.DBV=LOG[0][0];
+const css=document.createElement('style');
+css.textContent='.ver{font-size:11px;color:#b8a4e8;max-width:340px;line-height:1.5;flex:none}.ver summary{cursor:pointer;list-style:none;text-decoration:underline;padding:6px}.ver summary::-webkit-details-marker{display:none}.ver ul{list-style:none;padding:0;margin:4px 0;text-align:left}.ver li{margin:4px 0}';
+document.head.appendChild(css);
+for(const id of ['login','stores','mode','start']){
+  const box=document.querySelector(`#${id}>.in`)||document.getElementById(id);
+  if(!box)continue;
+  const d=document.createElement('details'),s=document.createElement('summary'),ul=document.createElement('ul');
+  d.className='ver';s.textContent=`Versão ${LOG[0][0]} · atualizada em ${LOG[0][1]}`;
+  for(const [n,when,what] of LOG){const li=document.createElement('li');li.textContent=`${n} (${when}): ${what}`;ul.appendChild(li)}
+  d.append(s,ul);box.appendChild(d);
+}
+})();
