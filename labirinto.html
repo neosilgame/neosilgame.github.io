@@ -9,24 +9,17 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(#240f58,#3d1d8c 55%,#1b0a45);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);touch-action:none}
-header{width:100%;max-width:520px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 2px calc(env(safe-area-inset-bottom) + 4px);touch-action:none}
+header{padding:0 6px;width:100%;max-width:520px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
 .round{width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,0,40,.45);color:#fff;font-size:20px;font-weight:700}
 #timer{text-align:center;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
-#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%;max-width:520px;margin-top:8px}
+#slots{padding:0 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%;max-width:520px;margin-top:8px}
 .slot{height:34px;border-radius:9px;border:2px dashed #b9a2f0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;text-align:center;line-height:1.05;color:#b9a2f0}
 .slot.on{border-style:solid;border-color:#ffd466;background:#ffd466;color:#2a0f63}
 #msg{height:22px;margin-top:4px;font-size:14px;font-weight:700;color:#e4d8ff;text-align:center}
 #msg.bad{color:#ffb4b4}#msg.good{color:#ffd466}
 #wrap{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
 canvas{display:block}
-#joy{display:none;flex:none;position:relative;width:128px;height:128px;margin-top:6px;border-radius:50%;background:rgba(255,255,255,.08);border:3px solid #a87df5;touch-action:none}
-#joy i{position:absolute;font-style:normal;font-size:15px;color:#cdb6ff;pointer-events:none}
-#joy .u{top:5px;left:50%;transform:translateX(-50%)}#joy .d{bottom:5px;left:50%;transform:translateX(-50%)}
-#joy .l{left:9px;top:50%;transform:translateY(-50%)}#joy .r{right:9px;top:50%;transform:translateY(-50%)}
-#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#e9dcff,#a87df5 55%,#6b2fc4);box-shadow:0 5px 12px rgba(0,0,0,.45);pointer-events:none}
-.touch #joy{display:block}
-@media (max-height:640px){#joy{width:104px;height:104px;margin-top:2px}#knob{width:44px;height:44px;margin:-22px 0 0 -22px}.slot{height:28px}#slots{margin-top:4px}#msg{margin-top:2px}}
 .ov{position:fixed;inset:0;z-index:5;display:none;overflow:auto;background:rgba(22,6,60,.96);padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);text-align:center;touch-action:pan-y}
 .ov.on{display:flex}
 .in{margin:auto;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -55,11 +48,10 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
   <div id="slots"></div>
   <div id="msg"></div>
   <div id="wrap"><canvas id="cv"></canvas></div>
-  <div id="joy" aria-label="Joystick"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i><div id="knob"></div></div>
 </div>
 
 <section class="ov on" id="start"><div class="in">
-  <div class="tagp">PROTÓTIPO 0.2 · SÓ PARA TESTE</div>
+  <div class="tagp">PROTÓTIPO 0.3 · SÓ PARA TESTE</div>
   <h1>Labirinto da Fórmula</h1>
   <p>Fase <b>Comprimido</b>. Memorize a composição:</p>
   <div class="comp"><b>Si⁺ Biobetter</b><b>Biotina</b><b>Zinco</b><b>1 ao dia</b></div>
@@ -67,7 +59,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
     <button id="wS" class="sel"><img src="lab/silvia.webp" alt="">Sílvia</button>
     <button id="wO"><img src="lab/silvio.webp" alt="">Sílvio</button>
   </div>
-  <p><b id="howTo">Use as setas do teclado</b> para andar. Pegue os 4 itens certos para abrir o produto no centro.<br>Item errado ou vilão: <b>+5 s</b>.</p>
+  <p><b id="howTo">Use as setas do teclado</b> para andar. Pegue os 4 itens certos, tome o produto no centro e <b>combata todos os vilões</b>.<br>Item errado ou vilão: <b>+5 s</b>.</p>
   <button class="go" id="bStart">Começar</button>
 </div></section>
 
@@ -106,9 +98,9 @@ const RIGHT=[['Si⁺','Biobetter'],['Biotina'],['Zinco'],['1 ao','dia']];
 /* o Silício orgânico (do shampoo e do condicionador) aparece sempre: é o que mais confunde com o Si⁺ Biobetter */
 const FIXED=['Silício','orgânico'],OTHERS=[['Capixyl'],['Bio-','ecólia'],['pH','4,0–4,5'],['Exosso-','mos'],['Bio-','elixir'],['2x ao','dia']];
 const DIRS=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
-const LIMIT=120,PENALTY=5,SPEED=4.3,POWER=8,TOL=.45; /* TOL: quanto dá para passar da abertura (em casas) e ainda entrar */
+const LIMIT=120,PENALTY=5,SPEED=4.3,TOL=.45; /* TOL: quanto dá para passar da abertura (em casas) e ainda entrar */
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-if(TOUCH){document.documentElement.classList.add('touch');$('howTo').textContent='Use o joystick'}
+if(TOUCH)$('howTo').textContent='Deslize o dedo';
 const open=(x,y)=>y>=0&&y<ROWS&&x>=0&&x<COLS&&MAP[y][x]==='.';
 
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
@@ -147,7 +139,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 function reset(){
   const bag=shuffle([...RIGHT.map((l,i)=>({l,i,ok:true})),...[FIXED,...shuffle(OTHERS.slice()).slice(0,3)].map(l=>({l,ok:false}))]);
   G={state:'idle',time:0,got:[false,false,false,false],items:SPOTS.map((p,k)=>({x:p[0],y:p[1],...bag[k]})),
-    me:actor(HOME,SPEED),want:null,safe:0,power:0,taken:false,out:0,hits:0,errors:0,wait:1.5,
+    me:actor(HOME,SPEED),want:null,safe:0,power:0,taken:false,out:0,hits:0,errors:0,wait:1.5,bursts:[],
     foes:[{...actor(FOE_HOME[0],3.1),kind:'queda',name:'Queda',gone:false},{...actor(FOE_HOME[1],2.7),kind:'fino',name:'Afinamento',gone:false}]};
 }
 function say(t,cls,dur=2){const m=$('msg');m.textContent=t;m.className=cls||'';msgT=dur}
@@ -163,6 +155,7 @@ function advance(a,dist,choose){
   while(dist>1e-6&&guard++<8){
     const cx=Math.round(a.x),cy=Math.round(a.y),at=Math.abs(a.x-cx)<1e-6&&Math.abs(a.y-cy)<1e-6;
     if(at){a.x=cx;a.y=cy;choose(a);if(!a.d||!open(cx+a.d.x,cy+a.d.y)){a.d=null;return}}
+    else if(!a.d){a.x=cx;a.y=cy;return}   /* proteção: nunca ficar parado entre duas casas */
     const tx=a.d.x>0?Math.floor(a.x+1e-6)+1:a.d.x<0?Math.ceil(a.x-1e-6)-1:a.x;
     const ty=a.d.y>0?Math.floor(a.y+1e-6)+1:a.d.y<0?Math.ceil(a.y-1e-6)-1:a.y;
     const left=Math.abs(tx-a.x)+Math.abs(ty-a.y),step=Math.min(left,dist);
@@ -180,7 +173,7 @@ function arrive(a){
     else{G.errors++;G.time+=PENALTY;sBad();say(`${it.l.join(' ').replace('- ','')} não é do comprimido · +5 s`,'bad')}
   }
   if(!G.taken&&a.x===CENTER.x&&a.y===CENTER.y&&G.got.every(Boolean)){
-    G.taken=true;G.power=POWER;G.final=G.time;sOpen();say('Virou o jogo! Espante os vilões.','good',POWER);
+    G.taken=true;G.power=1;G.items=[];sOpen();say('Comprimido tomado! Agora combata os vilões.','good',999);
   }
 }
 /* direção desejada: o jogador pode virar assim que houver caminho; voltar vale na hora */
@@ -196,39 +189,40 @@ function think(f){
   const x=f.x,y=f.y,me={x:Math.round(G.me.x),y:Math.round(G.me.y)};
   let opts=DIRS.filter(d=>open(x+d.x,y+d.y));
   const fwd=opts.filter(d=>!f.d||d.x!==-f.d.x||d.y!==-f.d.y);if(fwd.length)opts=fwd;
-  if(G.power>0){opts.sort((a,b)=>Math.hypot(x+b.x-me.x,y+b.y-me.y)-Math.hypot(x+a.x-me.x,y+a.y-me.y));f.d=Math.random()<.7?opts[0]:opts[Math.random()*opts.length|0];return}
+  if(G.power>0){opts.sort((a,b)=>Math.hypot(x+b.x-me.x,y+b.y-me.y)-Math.hypot(x+a.x-me.x,y+a.y-me.y));f.d=Math.random()<.45?opts[0]:opts[Math.random()*opts.length|0];return}
   let target=me;
   if(f.kind==='fino'&&G.me.d){const t={x:me.x+G.me.d.x*2,y:me.y+G.me.d.y*2};if(open(t.x,t.y))target=t}
   const best=path({x,y},target),smart=f.kind==='queda'?.72:.55;
   f.d=best&&opts.includes(best)&&Math.random()<smart?best:opts[Math.random()*opts.length|0];
 }
 function update(dt){
+  if(G.bursts)for(const b of G.bursts)b.t+=dt;
   if(msgT>0){msgT-=dt;if(msgT<=0){$('msg').textContent='';$('msg').className=''}}
   if(G.state!=='play')return;
-  if(!G.taken){G.time+=dt;if(G.time>=LIMIT){G.time=LIMIT;return finish(false)}}
+  G.time+=dt;if(!G.taken&&G.time>=LIMIT){G.time=LIMIT;return finish(false)}   /* depois do produto não há limite */
   const m=G.me,w=G.want;
   if(w&&m.d&&w.x===-m.d.x&&w.y===-m.d.y)m.d=w;
   advance(m,m.speed*dt,steer);
   G.safe=Math.max(0,G.safe-dt);G.wait=Math.max(0,G.wait-dt);
   for(const f of G.foes){
     if(f.gone)continue;
-    if(G.wait<=0)advance(f,f.speed*(G.power>0?.6:1)*dt,think);
+    if(G.wait<=0)advance(f,f.speed*(G.power>0?.5:1)*dt,think);
     if(Math.hypot(f.x-m.x,f.y-m.y)<.65){
-      if(G.power>0){f.gone=true;G.out++;sOut();say(`${f.name} espantado!`,'good')}
+      if(G.power>0){f.gone=true;G.out++;sOut();G.bursts.push({x:f.x,y:f.y,t:0});const rest=G.foes.filter(g=>!g.gone);say(rest.length?`${f.name} fora! Falta: ${rest.map(g=>g.name).join(' e ')}`:`${f.name} fora!`,'good',999)}
       else if(G.safe<=0){G.hits++;G.time+=PENALTY;sHit();say(`${f.name} te pegou · +5 s`,'bad');
         Object.assign(m,{x:HOME.x,y:HOME.y,d:null});G.want=null;G.safe=2;G.wait=1.2;
         G.foes.forEach((g,i)=>Object.assign(g,{x:FOE_HOME[i].x,y:FOE_HOME[i].y,d:null}));break}
     }
   }
-  $('timer').textContent=fmt(G.taken?G.final:G.time);
-  if(G.taken){G.power-=dt;if(G.power<=0||G.foes.every(f=>f.gone))finish(true)}
+  $('timer').textContent=fmt(G.time);
+  if(G.taken&&G.foes.every(f=>f.gone))finish(true);
 }
 function finish(won){
-  G.state='end';const time=won?G.final:G.time;
+  G.state='end';const time=G.time;
   $('timer').textContent=fmt(time);
-  $('endT').textContent=won?'Fórmula completa!':'Tempo esgotado';
+  $('endT').textContent=won?'Vilões combatidos!':'Tempo esgotado';
   const n=G.got.filter(Boolean).length;
-  $('endD').innerHTML=won?`Seu tempo: <b>${fmt(time)}</b><br>Itens errados: ${G.errors} · Capturas: ${G.hits} · Vilões espantados: ${G.out}`:`Você juntou ${n} de 4 itens.`;
+  $('endD').innerHTML=won?`Seu tempo: <b>${fmt(time)}</b><br>Itens errados: ${G.errors} · Capturas: ${G.hits} · Vilões combatidos: ${G.out}`:`Você juntou ${n} de 4 itens.`;
   $('endImg').style.display=won?'':'none';
   if(won)sWin();else sHit();
   setTimeout(()=>{if(G.state==='end')$('end').classList.add('on')},500);
@@ -238,7 +232,7 @@ function finish(won){
 const cv=$('cv'),c=cv.getContext('2d');
 function fit(){
   const w=$('wrap').clientWidth,h=$('wrap').clientHeight;if(!w||!h)return;
-  T=Math.floor(Math.min(w/(COLS-.4),h/(ROWS-.4),48));dpr=Math.min(3,window.devicePixelRatio||1);
+  T=Math.floor(Math.min(w/(COLS-.4),h/(ROWS-.4),56)*2)/2;dpr=Math.min(3,window.devicePixelRatio||1);
   cv.style.width=T*(COLS-.4)+'px';cv.style.height=T*(ROWS-.4)+'px';
   cv.width=Math.round(T*(COLS-.4)*dpr);cv.height=Math.round(T*(ROWS-.4)*dpr);
 }
@@ -320,6 +314,11 @@ function draw(t){
   for(const it of G.items)chip(it,t);
   for(const f of G.foes)foe(f,t);
   hero(t);
+  for(const b of G.bursts){ /* estouro quando um vilão é combatido */
+    if(b.t>.6)continue;c.save();c.translate(px(b.x),px(b.y));c.globalAlpha=1-b.t/.6;c.fillStyle='#ffd466';
+    for(let i=0;i<10;i++){const a=i*Math.PI/5,d=T*(.2+b.t*2.4);c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,T*.1,0,7);c.fill()}
+    c.restore();
+  }
 }
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -341,21 +340,8 @@ function turn(i){
   const w=DIRS[i],fresh=G.want!==w;G.want=w;
   if(fresh&&G.state==='play')lateTurn(w);
 }
-/* joystick: segurar numa direção vale até soltar ou mudar */
-const joy=$('joy'),knob=$('knob');let joyId=null;
-function joyMove(e){
-  const b=joy.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
-  const len=Math.hypot(dx,dy),max=b.width*.3,k=len>max?max/len:1;
-  knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;
-  if(len<12)return;
-  turn(Math.abs(dx)>Math.abs(dy)?(dx>0?0:1):(dy>0?2:3));
-}
-function joyEnd(e){if(e.pointerId===joyId){joyId=null;knob.style.transform=''}}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();audio();joyId=e.pointerId;try{joy.setPointerCapture(joyId)}catch(_){}joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
-joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
 let touch=null;
-$('app').addEventListener('pointerdown',e=>{if(e.target.closest('button,#joy'))return;audio();touch={x:e.clientX,y:e.clientY,id:e.pointerId}});
+$('app').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();touch={x:e.clientX,y:e.clientY,id:e.pointerId}});
 $('app').addEventListener('pointermove',e=>{
   if(!touch||e.pointerId!==touch.id)return;
   const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
@@ -373,7 +359,7 @@ function begin(){
   $('start').classList.remove('on');$('end').classList.remove('on');$('count').classList.add('on');G.state='count';
   const steps=['3','2','1','Já!'];let i=0;
   (function next(){
-    if(i===steps.length){$('count').classList.remove('on');G.state='play';say(TOUCH?'Use o joystick para andar':'Use as setas para andar');return}
+    if(i===steps.length){$('count').classList.remove('on');G.state='play';say(TOUCH?'Deslize o dedo para andar':'Use as setas para andar');return}
     $('cN').textContent=steps[i];tone(i<3?660:990,.14);i++;countT=setTimeout(next,i===4?400:650);
   })();
 }
