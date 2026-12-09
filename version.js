@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 const LOG=[
+  ['1.6','09/12/2026','Novo jogo: Labirinto da Fórmula, com jogador, pontos e ranking da loja.'],
   ['1.5','08/12/2026','Pontos por participante e pontuação da loja; versão visível no site.'],
   ['1.4','08/12/2026','Correção: a tela antiga de nome não aparece mais ao carregar o jogo.'],
   ['1.3','08/12/2026','Abertura com a Sílvia de bicicleta, comemorações e sons.'],
