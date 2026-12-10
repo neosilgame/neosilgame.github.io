@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 const LOG=[
+  ['2.3','09/12/2026','Menu de jogos redesenhado (Escolha a prova); abertura volta a ser a Sílvia de bicicleta com Que comecem os jogos; a Sílvia com a tocha fica no menu.'],
   ['2.2','09/12/2026','Corrida da Fórmula: ícone próprio no menu (carro com a Sílvia de capacete).'],
   ['2.1','09/12/2026','Novo jogo: Corrida da Fórmula, com jogador, pontos e ranking da loja.'],
   ['2.0','09/12/2026','Olimpíadas Neosil: novo nome do conjunto de jogos, faixa na entrada e abertura com a Sílvia correndo com a tocha; pira no campeão da rodada.'],
