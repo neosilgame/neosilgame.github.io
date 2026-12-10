@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 const LOG=[
+  ['2.4','09/12/2026','Menu de jogos: novos ícones de Fusão de Ativos (os 4 produtos) e Labirinto da Fórmula (labirinto com a Sílvia, itens e vilão).'],
   ['2.3','09/12/2026','Menu de jogos redesenhado (Escolha a prova); abertura volta a ser a Sílvia de bicicleta com Que comecem os jogos; a Sílvia com a tocha fica no menu.'],
   ['2.2','09/12/2026','Corrida da Fórmula: ícone próprio no menu (carro com a Sílvia de capacete).'],
   ['2.1','09/12/2026','Novo jogo: Corrida da Fórmula, com jogador, pontos e ranking da loja.'],

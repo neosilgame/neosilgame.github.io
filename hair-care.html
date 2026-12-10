@@ -668,9 +668,9 @@ loadAll().then(()=>{resize();requestAnimationFrame(loop)});
 /* acesso para testes automáticos */
 window.__t={tune(o){if(o.up!=null)UP=o.up;if(o.fr!=null)FR=o.fr;if(o.ff!=null)FF=o.ff;if(o.grace!=null)GRACE=o.grace;if(o.pm!=null)PEN_MIN=o.pm;if(o.grow)o.grow.forEach((v,i)=>GROW[i]=v);if(o.bag)BAG=o.bag;if(o.base)o.base.forEach((v,i)=>BASE[i]=v);if(o.line){LINE=o.line;resize()}},get s(){return{panel:panel&&panel.l,panelQ:panelQ.length,seen:seen.size,review:review&&review.i,state,phase,balls,cur,next,pace,held,phaseT,cool,playTime,penalty,misses,crosses,dangerMax,box,player,overflows}},step(n){for(let i=0;i<n;i++)update(1/60)},aim(x){aimX=x},drop:dropBall,radius,spawnY,intro,begin,finale};
 </script>
-<script src="version.js?v=2.3"></script>
-<script src="app.js?v=2.3" onerror="location.replace('index.html')"></script>
-<script src="fx.js?v=2.3" onerror="location.replace('index.html')"></script>
-<script src="game.js?v=2.3" data-game="hair" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=2.4"></script>
+<script src="app.js?v=2.4" onerror="location.replace('index.html')"></script>
+<script src="fx.js?v=2.4" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=2.4" data-game="hair" onerror="location.replace('index.html')"></script>
 </body>
 </html>
