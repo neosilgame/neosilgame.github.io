@@ -60,12 +60,12 @@ function ranking(storeId,game){
 }
 /* pontos: 100 por concluir + até 100 por rapidez.
    [segundos com bônus máximo, segundos a partir dos quais não há bônus] — valores provisórios, calibrar com tempos reais */
-const SPEED={comp:[60,300],hair:[180,600],lab:[150,480]};
+const SPEED={comp:[60,300],hair:[180,600],lab:[150,480],race:[70,240]};
 function points(game,time){const [top,zero]=SPEED[game];return 100+Math.round(100*Math.max(0,Math.min(1,(zero-time)/(zero-top))))}
 /* melhor pontuação de cada participante em cada jogo; a loja é a soma de todos */
 function score(storeId){
   const people=new Map();
-  for(const game of ['hair','lab','comp'])for(const e of ranking(storeId,game)){
+  for(const game of ['hair','lab','comp','race'])for(const e of ranking(storeId,game)){
     const p=people.get(e.id)||{id:e.id,name:e.name,total:0};
     p[game]=points(game,e.time);p.total+=p[game];people.set(e.id,p);
   }
