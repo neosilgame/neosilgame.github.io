@@ -2,6 +2,7 @@
 (function(){
 "use strict";
 const LOG=[
+  ['1.9','09/12/2026','Jogo das bolhas renomeado para Fusão de Ativos; agora a primeira fase é o Neosil Attack (comprimido).'],
   ['1.8','09/12/2026','Hair Care: removido o salto alto das bolhas, principalmente depois de uma fusão.'],
   ['1.7','09/12/2026','Hair Care: as bolhas agora rolam e deslizam umas sobre as outras, em vez de grudar.'],
   ['1.6','09/12/2026','Novo jogo: Labirinto da Fórmula, com jogador, pontos e ranking da loja.'],

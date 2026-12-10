@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
-<title>Neosil Attack &amp; Hair Care (protótipo)</title>
+<title>Fusão de Ativos · Desafio do Balcão</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#1c0847;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"DejaVu Sans",sans-serif}
@@ -83,7 +83,7 @@ html:not(.pronto) #start>*{visibility:hidden}</style>
 
 <div class="ov on" id="start"><div class="in">
   <div class="kick">DESAFIO DO BALCÃO</div>
-  <h1>Neosil Attack<br>&amp; Hair Care</h1>
+  <h1>Fusão<br>de Ativos</h1>
   <img class="hero" id="startImg" alt="Sílvia e Sílvio comemorando">
   <p class="txt">Arraste para mirar e <b>solte</b> antes que a peça caia sozinha. Junte duas iguais para formar a próxima. Forme os 4 produtos no <b>menor tempo</b>.</p>
   <p class="txt">O ritmo alterna: normal, rápido e muito rápido.<br>Cruzou o limite: <b>+5 s</b>. Errou uma pergunta: <b>+10 s</b>.</p>
@@ -203,30 +203,30 @@ const SIL=P('silicio','blue','Silício','Silício orgânico','Hidratação e int
 const CAP=P('capixyl','orange','Capixyl','Capixyl','Melhora a ancoragem dos fios');
 
 const PHASES=[
-{name:'Shampoo',prod:'p_shampoo',items:[SIL,CAP,
- P('espuma','peri','Espuma','Espuma cremosa','Limpeza gentil sem ressecar'),
- P('ph56','pink','pH','pH 5,0–6,0','pH do shampoo'),
- P('prebio','green','Prebiótico','Prebiótico Bioecólia','Equilíbrio do microbioma')],
- claim:'Cabelos limpos, hidratados, volumosos e resistentes.',use:'Usar em substituição ao shampoo e condicionador convencional.'},
-{name:'Condicionador',prod:'p_cond',items:[SIL,CAP,
- P('mascara','lilac','Máscara','Textura de máscara','Sem pesar'),
- P('ph45','pink','pH','pH 4,0–4,5','pH do condicionador'),
- P('oleos','green','Bioelixir','Bioelixir: blend de 12 óleos','Reposição da lubricidade e inibe o frizz')],
- claim:'Fios mais brilhantes, hidratados e nutridos.',use:'Usar em substituição ao shampoo e condicionador convencional.'},
-{name:'Sérum',prod:'p_serum',items:[
- P('silbio','blue','Silício','Silício biofuncional','Silanetriol'),
- P('aquosa','teal','Ultraleve','Textura aquosa','Ultraleve'),
- P('duas','orange','2x ao dia','2x ao dia','No cabelo seco ou úmido. Não enxaguar'),
- P('ph55','pink','pH','pH 5,0–5,5','pH do sérum'),
- P('exo','lilac','Exossomos','Exossomos','Ação anti-inflamatória, antioxidante e estímulo regenerativo')],
- claim:'Cabelos mais fortes e resistentes.',use:'Aplicar 2x ao dia no cabelo seco ou úmido. Não enxaguar.'},
-{name:'Comprimido',prod:'p_tablet',items:[
+{name:'Comprimido',hero:'m4',prod:'p_tablet',items:[
  P('um','blue','1 ao dia','1 comprimido ao dia','Modo de uso'),
  P('vitam','teal','Vitaminas','Vitaminas e minerais','Biotina, ácido fólico, B12, C, E, ferro, magnésio e zinco'),
  P('derme','red','Estrutura','Estrutura dérmica capilar','Fortalece a estrutura dérmica capilar'),
  P('espess','peri','Espessura','Espessura da haste','Recupera a espessura da haste'),
  P('biob','lilac','Si⁺','Si⁺ Biobetter™','O silício do Neosil Attack em comprimido')],
- claim:'Recupera a espessura da haste. Cabelo, pele e unhas.',use:'Suplemento alimentar: 1 comprimido ao dia.'}
+ claim:'Recupera a espessura da haste. Cabelo, pele e unhas.',use:'Suplemento alimentar: 1 comprimido ao dia.'},
+{name:'Shampoo',hero:'m1',prod:'p_shampoo',items:[SIL,CAP,
+ P('espuma','peri','Espuma','Espuma cremosa','Limpeza gentil sem ressecar'),
+ P('ph56','pink','pH','pH 5,0–6,0','pH do shampoo'),
+ P('prebio','green','Prebiótico','Prebiótico Bioecólia','Equilíbrio do microbioma')],
+ claim:'Cabelos limpos, hidratados, volumosos e resistentes.',use:'Usar em substituição ao shampoo e condicionador convencional.'},
+{name:'Condicionador',hero:'m2',prod:'p_cond',items:[SIL,CAP,
+ P('mascara','lilac','Máscara','Textura de máscara','Sem pesar'),
+ P('ph45','pink','pH','pH 4,0–4,5','pH do condicionador'),
+ P('oleos','green','Bioelixir','Bioelixir: blend de 12 óleos','Reposição da lubricidade e inibe o frizz')],
+ claim:'Fios mais brilhantes, hidratados e nutridos.',use:'Usar em substituição ao shampoo e condicionador convencional.'},
+{name:'Sérum',hero:'m3',prod:'p_serum',items:[
+ P('silbio','blue','Silício','Silício biofuncional','Silanetriol'),
+ P('aquosa','teal','Ultraleve','Textura aquosa','Ultraleve'),
+ P('duas','orange','2x ao dia','2x ao dia','No cabelo seco ou úmido. Não enxaguar'),
+ P('ph55','pink','pH','pH 5,0–5,5','pH do sérum'),
+ P('exo','lilac','Exossomos','Exossomos','Ação anti-inflamatória, antioxidante e estímulo regenerativo')],
+ claim:'Cabelos mais fortes e resistentes.',use:'Aplicar 2x ao dia no cabelo seco ou úmido. Não enxaguar.'}
 ];
 
 /* ---------- imagens ---------- */
@@ -372,6 +372,9 @@ function merge(a,b){
 function win(x,y){state='win';winAnim={x,y,t:0};panelQ=[];sWin();flash=.6;burst(x,y,'#ffd466',90,430)}
 /* ---------- perguntas ---------- */
 const QUIZ=[
+ [['Qual é o modo de uso do comprimido?','1 comprimido ao dia','2 comprimidos ao dia','1 comprimido em dias alternados'],
+  ['O que o comprimido recupera?','A espessura da haste','A cor dos fios','O pH dos fios'],
+  ['Qual destes está entre as vitaminas e minerais do comprimido?','Biotina','Cafeína','Colágeno']],
  [['Qual prebiótico do shampoo ajuda no equilíbrio do microbioma?','Bioecólia','Capixyl','Silanetriol'],
   ['Qual é a faixa de pH do shampoo?','pH 5,0 a 6,0','pH 4,0 a 4,5','pH 7,0 a 8,0'],
   ['Qual componente melhora a ancoragem dos fios?','Capixyl','Bioecólia','Exossomos']],
@@ -380,10 +383,7 @@ const QUIZ=[
   ['O que o Bioelixir faz pelos fios?','Repõe a lubricidade e inibe o frizz','Equilibra o microbioma','Melhora a ancoragem dos fios']],
  [['Como o sérum deve ser usado?','2x ao dia, sem enxaguar','1x ao dia, com enxágue','1x por semana, sem enxaguar'],
   ['Qual ativo do sérum tem ação anti-inflamatória, antioxidante e estímulo regenerativo?','Exossomos','Bioecólia','Capixyl'],
-  ['Qual é o silício biofuncional do sérum?','Silanetriol','Bioelixir','Capixyl']],
- [['Qual é o modo de uso do comprimido?','1 comprimido ao dia','2 comprimidos ao dia','1 comprimido em dias alternados'],
-  ['O que o comprimido recupera?','A espessura da haste','A cor dos fios','O pH dos fios'],
-  ['Qual destes está entre as vitaminas e minerais do comprimido?','Biotina','Cafeína','Colágeno']]
+  ['Qual é o silício biofuncional do sérum?','Silanetriol','Bioelixir','Capixyl']]
 ];
 let answered=false;
 function showQuestion(p,q,kick){
@@ -411,10 +411,10 @@ function answer(btn,ok){
 }
 function summary(){
   const f=PHASES[phase];
-  $('dKick').textContent=`FASE ${phase+1} CONCLUÍDA`;$('dTitle').textContent=phase===3?'Neosil Attack formado!':`${f.name} formado!`;
-  $('dHero').src=IMG[phase===3?'m4':'m'+(phase+1)]||'';$('dProd').src=IMG[f.prod]||'';
+  $('dKick').textContent=`FASE ${phase+1} CONCLUÍDA`;$('dTitle').textContent=f.name==='Comprimido'?'Neosil Attack formado!':`${f.name} formado!`;
+  $('dHero').src=IMG[f.hero]||'';$('dProd').src=IMG[f.prod]||'';
   $('dClaim').textContent=f.claim;$('dUse').textContent=f.use;$('dList').innerHTML=listHTML(f);
-  $('bDone').textContent=phase===3?'Revisão final: 3 perguntas':`Fase ${phase+2}: ${PHASES[phase+1].name}`;
+  $('bDone').textContent=phase===PHASES.length-1?'Revisão final: 3 perguntas':`Fase ${phase+2}: ${PHASES[phase+1].name}`;
   show('done');
 }
 /* ---------- ranking ---------- */
@@ -623,7 +623,7 @@ function draw(now){
     g.fillStyle=`rgba(20,4,55,${.65*e})`;g.fillRect(-60,-60,W+120,H+120);
     const x=winAnim.x+(W/2-winAnim.x)*e,y=winAnim.y+(H*.46-winAnim.y)*e,r=40+80*e+Math.sin(t*6)*3;
     g.save();g.translate(x,y);g.rotate(t*.6);g.fillStyle=`rgba(255,212,102,${.22*e})`;for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(0,0);g.lineTo(240,-26);g.lineTo(240,26);g.fill()}g.restore();
-    ball(5,x,y,r);text(phase===3?'Neosil Attack!':f.name+'!',W/2,H*.46+168,34,'#ffe27a',900,'center',400);
+    ball(5,x,y,r);text(f.name==='Comprimido'?'Neosil Attack!':f.name+'!',W/2,H*.46+168,34,'#ffe27a',900,'center',400);
     for(const p of parts){g.globalAlpha=Math.min(1,p.t*2);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,6.283);g.fill()}g.globalAlpha=1;
   }
   if(flash>0){g.fillStyle=`rgba(255,255,255,${flash*.8})`;g.fillRect(-60,-60,W+120,H+120)}
@@ -640,7 +640,7 @@ $('pName').addEventListener('input',()=>{$('pName').classList.remove('bad');$('p
 $('pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();audio();newMatch()}});
 $('bIntro').onclick=()=>{audio();begin()};
 $('bQuiz').onclick=()=>{if(!answered)return;answered=false;audio();if(!review)return summary();review.i++;review.i<review.list.length?nextReview():finale()};
-$('bDone').onclick=()=>{audio();phase===3?startReview():intro(phase+1)};
+$('bDone').onclick=()=>{audio();phase===PHASES.length-1?startReview():intro(phase+1)};
 $('bOver').onclick=()=>{audio();begin()};
 $('bAgain').onclick=()=>home();
 $('bRank').onclick=()=>openBoard('start');
@@ -668,9 +668,9 @@ loadAll().then(()=>{resize();requestAnimationFrame(loop)});
 /* acesso para testes automáticos */
 window.__t={tune(o){if(o.up!=null)UP=o.up;if(o.fr!=null)FR=o.fr;if(o.ff!=null)FF=o.ff;if(o.grace!=null)GRACE=o.grace;if(o.pm!=null)PEN_MIN=o.pm;if(o.grow)o.grow.forEach((v,i)=>GROW[i]=v);if(o.bag)BAG=o.bag;if(o.base)o.base.forEach((v,i)=>BASE[i]=v);if(o.line){LINE=o.line;resize()}},get s(){return{panel:panel&&panel.l,panelQ:panelQ.length,seen:seen.size,review:review&&review.i,state,phase,balls,cur,next,pace,held,phaseT,cool,playTime,penalty,misses,crosses,dangerMax,box,player,overflows}},step(n){for(let i=0;i<n;i++)update(1/60)},aim(x){aimX=x},drop:dropBall,radius,spawnY,intro,begin,finale};
 </script>
-<script src="version.js?v=1.8"></script>
-<script src="app.js?v=1.8" onerror="location.replace('index.html')"></script>
-<script src="fx.js?v=1.8" onerror="location.replace('index.html')"></script>
-<script src="game.js?v=1.8" data-game="hair" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=1.9"></script>
+<script src="app.js?v=1.9" onerror="location.replace('index.html')"></script>
+<script src="fx.js?v=1.9" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=1.9" data-game="hair" onerror="location.replace('index.html')"></script>
 </body>
 </html>
