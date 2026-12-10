@@ -68,7 +68,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
     <button id="wS" class="sel"><img src="lab/silvia.webp" alt="">Sílvia</button>
     <button id="wO"><img src="lab/silvio.webp" alt="">Sílvio</button>
   </div>
-  <p><b id="howTo">Use as setas do teclado</b> para trocar de faixa. Pegue os <b>4 itens da composição</b> para abastecer e cruze a linha de chegada.<br>Desvie de <b>Silício normal, Alopecia, Eflúvio</b> e companhia: bater custa <b>+5 s</b> e gasolina.</p>
+  <p><b id="howTo">Use as setas do teclado</b> para trocar de faixa. Pegue os <b>4 itens da composição</b> para abastecer e cruze a linha de chegada.<br>Desvie das <b>barreiras vermelhas</b> (Silício normal, Eflúvio, Frizz…): bater custa <b>+5 s</b> e gasolina.</p>
   <button class="go" id="bStart">Começar</button>
 </div></section>
 
@@ -101,9 +101,13 @@ const PHASES=[
   {n:'Shampoo',img:'lab/shampoo.webp',right:['so','cx','bio','ph56']},
   {n:'Condicionador',img:'lab/cond.webp',right:['so','cx','bx','ph45']},
   {n:'Sérum',img:'lab/serum.webp',right:['sb','ex','ph55','x2']}];
-/* obstáculos: o que o paciente quer deixar para trás */
-const FOES=[['Silício','normal'],['Unhas','quebradiças'],['Alopecia'],['Eflúvio'],['Resse-','camento'],['Frizz']];
-const SPEEDS=[3.2,3.5,3.8,4.1],GAP=4,SEE=13,LIMIT=120,PENALTY=5,K=.2;
+/* obstáculos: o que cada produto combate (só os que fazem sentido para a fase) */
+const FOES=[
+  [['Silício','normal'],['Eflúvio'],['Queda'],['Afina-','mento']],
+  [['Silício','normal'],['Oxidação'],['Inflamação'],['Queda']],
+  [['Resse-','camento'],['Frizz'],['Quebra'],['Silício','normal']],
+  [['Opacidade'],['Afina-','mento'],['Frizz'],['Silício','normal']]];
+const SPEEDS=[5.4,6,6.6,7.2],GAP=5,SEE=20,LIMIT=150,PENALTY=5,K=.13,EVERY=5;
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(TOUCH)$('howTo').textContent='Toque na esquerda/direita ou deslize';
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
@@ -128,7 +132,7 @@ const rnd=Math.random,shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.ran
 const fmt=s=>{const t=Math.floor(s*10+1e-6),m=Math.floor(t/600),x=Math.floor(t/10)%60;return `${m}:${String(x).padStart(2,'0')},${t%10}`};
 function say(t,cls,dur=2){const m=$('msg');m.textContent=t;m.className=cls||'';msgT=dur}
 function reset(){
-  G={state:'idle',time:0,dist:0,lane:1,carLane:1,objs:[],got:[false,false,false,false],fuel:45,slow:0,blink:0,nextZ:5,waves:0,sinceItem:9,finishZ:null,errors:0,hits:0,tow:0,bursts:[]};
+  G={state:'idle',time:0,dist:0,lane:1,carLane:1,objs:[],got:[false,false,false,false],fuel:45,slow:0,blink:0,nextZ:6,waves:0,sinceItem:EVERY,finishZ:null,errors:0,hits:0,tow:0,bursts:[]};
 }
 function slots(){
   $('slots').innerHTML='';
@@ -138,11 +142,11 @@ const allGot=()=>G.got.every(Boolean);
 
 /* uma "onda" de estrada: 1 ou 2 obstáculos e, às vezes, um item da composição numa faixa livre */
 function wave(z){
-  const phase=run.i,two=phase>0&&rnd()<.25+phase*.12,lanes=shuffle([0,1,2]),obs=lanes.slice(0,two?2:1),free=lanes.filter(l=>!obs.includes(l));
-  for(const l of obs)G.objs.push({t:'foe',z,lane:l,l:FOES[rnd()*FOES.length|0],done:false});
+  const phase=run.i,two=phase>0&&rnd()<.15+phase*.08,lanes=shuffle([0,1,2]),obs=lanes.slice(0,two?2:1),free=lanes.filter(l=>!obs.includes(l));
+  for(const l of obs)G.objs.push({t:'foe',z,lane:l,l:FOES[run.i][rnd()*4|0],done:false});
   const onField=new Set(G.objs.filter(o=>o.t==='item'&&!o.done&&o.z-G.dist>-.4).map(o=>o.i));
   const miss=[0,1,2,3].filter(i=>!G.got[i]&&!onField.has(i));
-  if(miss.length&&G.sinceItem>=1){const i=miss[0];G.objs.push({t:'item',z:z+GAP*.5*(rnd()<.5?0:0),lane:free[rnd()*free.length|0],i,k:P.right[i],done:false});G.sinceItem=0}else G.sinceItem++;
+  if(miss.length&&G.sinceItem>=EVERY){const i=miss[0];G.objs.push({t:'item',z:z+GAP*.5*(rnd()<.5?0:0),lane:free[rnd()*free.length|0],i,k:P.right[i],done:false});G.sinceItem=0}else G.sinceItem++;
   G.waves++;
 }
 function setLane(d){
@@ -167,7 +171,7 @@ function update(dt){
   G.slow=Math.max(0,G.slow-dt);G.blink=Math.max(0,G.blink-dt);
   const V=SPEEDS[run.i]*(G.slow>0?.55:1);G.dist+=V*dt;
   G.carLane+=(G.lane-G.carLane)*Math.min(1,dt*14);
-  G.fuel-=dt*3.2;
+  G.fuel-=dt*3.4;
   if(G.fuel<=0){G.fuel=25;G.time+=PENALTY;G.tow++;sBad();say('Sem gasolina! Guincho: +5 s','bad',2.5)}
   while(G.nextZ<G.dist+SEE&&G.finishZ===null){
     wave(G.nextZ);G.nextZ+=GAP;
@@ -176,7 +180,7 @@ function update(dt){
   for(const o of G.objs){
     if(o.done)continue;const d=o.z-G.dist;
     if(o.t==='finish'){if(d<=0)finish(true);continue}
-    if(d<.25&&d>-.3&&Math.abs(o.lane-G.carLane)<.5){o.t==='foe'?crash(o):take(o)}
+    if(d<.25&&d>-.3&&Math.abs(o.lane-G.carLane)<.45){o.t==='foe'?crash(o):take(o)}
   }
   G.objs=G.objs.filter(o=>o.z-G.dist>-1.5);
 }
@@ -281,7 +285,11 @@ function car(t){
   c.fillStyle='#a463ff';rr(-w/2,-h*.82,w,h*.62,w*.14);c.fill();
   c.fillStyle='#c39bff';rr(-w*.4,-h*1.25,w*.8,h*.55,w*.14);c.fill();
   c.fillStyle='#25104f';rr(-w*.32,-h*1.18,w*.64,h*.38,w*.08);c.fill();
-  const img=heads[who];if(img.complete&&img.naturalWidth){const s=w*.62;c.drawImage(img,-s/2,-h*1.52,s,s)}
+  const img=heads[who];if(img.complete&&img.naturalWidth){const s=w*.62,top=-h*1.52,fh=top+s*.36;c.drawImage(img,-s/2,top,s,s);
+    c.fillStyle='#fff';c.beginPath();c.moveTo(-s*.53,fh+s*.06);c.bezierCurveTo(-s*.62,top-s*.12,s*.62,top-s*.12,s*.53,fh+s*.06);c.quadraticCurveTo(0,fh-s*.06,-s*.53,fh+s*.06);c.fill();
+    c.fillStyle='#8a3fe0';c.beginPath();c.moveTo(-s*.08,top-s*.04);c.lineTo(s*.08,top-s*.04);c.lineTo(s*.1,fh-s*.03);c.lineTo(-s*.1,fh-s*.03);c.fill();
+    c.strokeStyle='#6b2fc4';c.lineWidth=Math.max(1.5,s*.05);c.lineCap='round';c.beginPath();c.moveTo(-s*.53,fh+s*.06);c.quadraticCurveTo(0,fh-s*.06,s*.53,fh+s*.06);c.stroke();
+    c.fillStyle='#fff';rr(-s*.6,fh+s*.02,s*.14,s*.3,s*.06);c.fill();rr(s*.46,fh+s*.02,s*.14,s*.3,s*.06);c.fill()}
   c.fillStyle=G.slow>0?'#ff5060':'#ff2d46';rr(-w*.45,-h*.7,w*.22,h*.16,3);c.fill();rr(w*.23,-h*.7,w*.22,h*.16,3);c.fill();
   c.fillStyle='#e8dcff';rr(-w*.16,-h*.5,w*.32,h*.14,2);c.fill();
   c.restore();
