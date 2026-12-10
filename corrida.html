@@ -107,7 +107,8 @@ const FOES=[
   [['Silício','normal'],['Oxidação'],['Inflamação'],['Queda']],
   [['Resse-','camento'],['Frizz'],['Quebra'],['Silício','normal']],
   [['Opacidade'],['Afina-','mento'],['Frizz'],['Silício','normal']]];
-const SPEEDS=[5.4,6,6.6,7.2],GAP=5,SEE=20,LIMIT=150,PENALTY=5,K=.13,EVERY=5;
+const SPEEDS=[7.5,8.3,9.1,10],SEE=24,LIMIT=150,PENALTY=5,K=.085,EVERY=5;
+const gap=()=>SPEEDS[run.i]*.95;
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(TOUCH)$('howTo').textContent='Toque na esquerda/direita ou deslize';
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
@@ -146,7 +147,7 @@ function wave(z){
   for(const l of obs)G.objs.push({t:'foe',z,lane:l,l:FOES[run.i][rnd()*4|0],done:false});
   const onField=new Set(G.objs.filter(o=>o.t==='item'&&!o.done&&o.z-G.dist>-.4).map(o=>o.i));
   const miss=[0,1,2,3].filter(i=>!G.got[i]&&!onField.has(i));
-  if(miss.length&&G.sinceItem>=EVERY){const i=miss[0];G.objs.push({t:'item',z:z+GAP*.5*(rnd()<.5?0:0),lane:free[rnd()*free.length|0],i,k:P.right[i],done:false});G.sinceItem=0}else G.sinceItem++;
+  if(miss.length&&G.sinceItem>=EVERY){const i=miss[0];G.objs.push({t:'item',z,lane:free[rnd()*free.length|0],i,k:P.right[i],done:false});G.sinceItem=0}else G.sinceItem++;
   G.waves++;
 }
 function setLane(d){
@@ -170,17 +171,17 @@ function update(dt){
   $('timer').textContent=fmt(run.total+G.time);
   G.slow=Math.max(0,G.slow-dt);G.blink=Math.max(0,G.blink-dt);
   const V=SPEEDS[run.i]*(G.slow>0?.55:1);G.dist+=V*dt;
-  G.carLane+=(G.lane-G.carLane)*Math.min(1,dt*14);
+  G.carLane+=(G.lane-G.carLane)*Math.min(1,dt*18);
   G.fuel-=dt*3.4;
   if(G.fuel<=0){G.fuel=25;G.time+=PENALTY;G.tow++;sBad();say('Sem gasolina! Guincho: +5 s','bad',2.5)}
   while(G.nextZ<G.dist+SEE&&G.finishZ===null){
-    wave(G.nextZ);G.nextZ+=GAP;
-    if(allGot()&&!G.objs.some(o=>o.t==='item'&&!o.done)){G.finishZ=G.nextZ+GAP;G.objs.push({t:'finish',z:G.finishZ,done:false});}
+    wave(G.nextZ);G.nextZ+=gap();
+    if(allGot()&&!G.objs.some(o=>o.t==='item'&&!o.done)){G.finishZ=G.nextZ+gap();G.objs.push({t:'finish',z:G.finishZ,done:false});}
   }
   for(const o of G.objs){
     if(o.done)continue;const d=o.z-G.dist;
     if(o.t==='finish'){if(d<=0)finish(true);continue}
-    if(d<.25&&d>-.3&&Math.abs(o.lane-G.carLane)<.45){o.t==='foe'?crash(o):take(o)}
+    if(d<.25&&d>-.3-V*dt&&Math.abs(o.lane-G.carLane)<.45){o.t==='foe'?crash(o):take(o)}
   }
   G.objs=G.objs.filter(o=>o.z-G.dist>-1.5);
 }
