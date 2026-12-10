@@ -42,7 +42,7 @@ el('bAgain').onclick=()=>{
   else if(round.queue.length)location.reload();
   else{
     const ok=round.done.filter(e=>e.time!=null).sort((a,b)=>a.time-b.time||a.moves-b.moves);
-    if(round.done.length>1&&ok.length)DBFX.champion({name:ok[0].name,time:fmt(ok[0].time),hero:IMG.m4},()=>go('round'));
+    if(round.done.length>1&&ok.length)DBFX.champion({name:ok[0].name,time:fmt(ok[0].time),hero:'fx/pira.webp'},()=>go('round'));
     else go('round');
   }
 };

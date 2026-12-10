@@ -3,14 +3,16 @@
 "use strict";
 const files=['abertura','fogos','campeao','aplausos'],raw={},buffers={};
 for(const n of files)raw[n]=fetch(`fx/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-const frames=[1,2,3,4].map(i=>{const im=new Image();im.src=`fx/silvia${i}.webp`;return im});
+const frames=[1,2,3,4,5].map(i=>{const im=new Image();im.src=`fx/tocha${i}.webp`;return im});
+const banner=new Image();banner.src='fx/faixa.webp';
 
 const css=document.createElement('style');
 css.textContent=`
 .fx{position:fixed;inset:0;z-index:40;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;color:#fff;background:linear-gradient(#2a0f63,#5b2bb5 55%,#220b52)}
 .fx .k{font-size:14px;letter-spacing:3px;font-weight:700;color:#d9c8ff}
-.fx .road{position:relative;width:100%;height:calc(var(--g)*.72)}
+.fx .road{position:relative;width:100%;height:calc(var(--g)*.97)}
 .fx .road img{position:absolute;left:0;top:0;width:var(--g);will-change:transform;visibility:hidden}
+.fx .ban{width:min(62vw,300px,32vh);height:auto;filter:drop-shadow(0 6px 14px rgba(10,0,40,.5))}
 .fx .n{font-size:min(30vw,18vh);font-weight:900;line-height:1.1;color:#ffd466;min-height:1.1em}
 .fx .x{position:absolute;left:12px;top:max(10px,env(safe-area-inset-top))}
 .fx .hero{height:30vh;max-width:90vw;object-fit:contain}
@@ -52,10 +54,10 @@ function intro(done){
   if(running)return;
   stop();running=true;
   const box=make('div','fx'),road=make('div','road'),img=make('img',''),num=make('div','n','3'),x=make('button','sec x','Cancelar');
-  box.setAttribute('role','dialog');box.setAttribute('aria-label','Que comecem os jogos');
-  img.alt='Sílvia de bicicleta com a bandeira Que comecem os jogos';
-  box.style.setProperty('--g',Math.min(innerWidth*.94,innerHeight*.62,560)+'px');
-  road.appendChild(img);box.append(x,make('div','k','NEOSIL ATTACK'),road,num);document.body.appendChild(box);
+  box.setAttribute('role','dialog');box.setAttribute('aria-label','Olimpíadas Neosil');
+  img.alt='Sílvia correndo com a tocha das Olimpíadas Neosil';
+  box.style.setProperty('--g',Math.min(innerWidth*.94,innerHeight*.5,520)+'px');
+  road.appendChild(img);const ban=make('img','ban');ban.src=banner.src;ban.alt='Olimpíadas Neosil';box.append(x,ban,road,num);document.body.appendChild(box);
   let id=0,t0=0,last=-1;
   const close=()=>{cancelAnimationFrame(id);box.remove();running=false};
   cleanup.push(close);
@@ -70,7 +72,7 @@ function intro(done){
     if(t<.9)px=-g+(mid-20+g)*(1-Math.pow(1-t/.9,3));
     else if(t<2.3)px=mid-20+40*(t-.9)/1.4;
     else px=mid+20+(W-mid-20)*Math.pow(Math.min(1,(t-2.3)/.7),2.2);
-    const f=Math.floor(t*8)%4;
+    const f=Math.floor(t*9)%frames.length;
     if(f!==last&&frames[f].complete){img.src=frames[f].src;img.style.visibility='visible';last=f}
     img.style.transform=`translate(${px}px,${-Math.abs(Math.sin(t*4*Math.PI))*5}px)`;
     num.textContent=t<3?String(3-Math.floor(t)):'Já!';
