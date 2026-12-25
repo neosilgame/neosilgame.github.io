@@ -69,7 +69,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
     <button id="wS" class="sel"><img src="lab/silvia.webp" alt="">Sílvia</button>
     <button id="wO"><img src="lab/silvio.webp" alt="">Sílvio</button>
   </div>
-  <p><b id="howTo">Use as setas do teclado</b> para trocar de faixa. Pegue os <b>4 itens da composição</b> para abastecer e cruze a linha de chegada.<br>Desvie das <b>barreiras vermelhas</b> (Silício normal, Eflúvio, Frizz…): bater custa <b>+5 s</b> e gasolina.</p>
+  <p><b id="howTo">Use as setas do teclado</b> para trocar de faixa. Pegue só os <b>4 itens da composição</b> do produto da fase: itens de <b>outros produtos</b> também aparecem na pista e custam <b>+5 s</b>.<br>Desvie das <b>barreiras vermelhas</b> (Silício normal, Eflúvio, Frizz…): bater custa <b>+5 s</b> e gasolina.</p>
   <button class="go" id="bStart">Começar</button>
   <div class="pair" id="hub"></div>
 </div></section>
@@ -78,7 +78,7 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
   <div class="tagp" id="inN"></div>
   <img id="inImg" alt="">
   <h1 id="inT"></h1>
-  <p>Memorize a composição:</p>
+  <p>Memorize a composição. Itens de outros produtos vão aparecer na pista:</p>
   <div class="comp" id="inComp"></div>
   <button class="go" id="bPhase">Largar</button>
 </div></section>
@@ -93,8 +93,9 @@ p{font-size:15px;line-height:1.35;color:#e4d8ff}
   <p id="endNote"></p>
 </div></section>
 
-<script src="version.js?v=2.4"></script>
-<script src="app.js?v=2.4" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=2.5"></script>
+<script src="app.js?v=2.5" onerror="location.replace('index.html')"></script>
+<script src="juice.js?v=2.5"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -123,11 +124,13 @@ const FOES=[
   [['Resse-','camento'],['Frizz'],['Quebra'],['Silício','normal']],
   [['Opacidade'],['Afina-','mento'],['Frizz'],['Silício','normal']]];
 const SPEEDS=[14,15.5,17,18.5],SEE=24,LIMIT=150,PENALTY=5,K=.12,EVERY=5;
+/* itens de outros produtos (iscas): só servem para quem não sabe a composição */
+const decoys=()=>Object.keys(IT).filter(k=>!P.right.includes(k));
 const gap=()=>SPEEDS[run.i]*.95;
 const TOUCH=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 if(TOUCH)$('howTo').textContent='Toque na esquerda/direita ou deslize';
 const heads={s:new Image(),o:new Image()};heads.s.src='lab/silvia.webp';heads.o.src='lab/silvio.webp';
-let P=PHASES[0],who='s',run={i:0,total:0,errors:0,hits:0};
+let P=PHASES[0],who='s',run={i:0,total:0,errors:0,hits:0,wrong:0};
 /* som */
 let ac=null,master=null,muted=false;
 function audio(){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(navigator.audioSession)navigator.audioSession.type='playback';ac=new A();master=ac.createGain();master.gain.value=muted?0:.55;master.connect(ac.destination)}if(ac.state!=='running')ac.resume()}catch(e){}}
@@ -148,7 +151,8 @@ const rnd=Math.random,shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.ran
 const fmt=s=>{const t=Math.floor(s*10+1e-6),m=Math.floor(t/600),x=Math.floor(t/10)%60;return `${m}:${String(x).padStart(2,'0')},${t%10}`};
 function say(t,cls,dur=2){const m=$('msg');m.textContent=t;m.className=cls||'';msgT=dur}
 function reset(){
-  G={state:'idle',time:0,dist:0,lane:1,carLane:1,objs:[],got:[false,false,false,false],fuel:45,slow:0,blink:0,nextZ:6,waves:0,sinceItem:EVERY,finishZ:null,errors:0,hits:0,tow:0,bursts:[]};
+  G={state:'idle',time:0,dist:0,lane:1,carLane:1,objs:[],got:[false,false,false,false],fuel:45,slow:0,blink:0,nextZ:6,waves:0,sinceItem:EVERY,finishZ:null,errors:0,hits:0,tow:0,wrong:0,bursts:[]};
+  if(window.JUICE)JUICE.reset();
 }
 function slots(){
   $('slots').innerHTML='';
@@ -160,9 +164,17 @@ const allGot=()=>G.got.every(Boolean);
 function wave(z){
   const phase=run.i,two=phase>0&&rnd()<.15+phase*.08,lanes=shuffle([0,1,2]),obs=lanes.slice(0,two?2:1),free=lanes.filter(l=>!obs.includes(l));
   for(const l of obs)G.objs.push({t:'foe',z,lane:l,l:FOES[run.i][rnd()*4|0],done:false});
-  const onField=new Set(G.objs.filter(o=>o.t==='item'&&!o.done&&o.z-G.dist>-.4).map(o=>o.i));
+  const onField=new Set(G.objs.filter(o=>o.t==='item'&&!o.wrong&&!o.done&&o.z-G.dist>-.4).map(o=>o.i));
   const miss=[0,1,2,3].filter(i=>!G.got[i]&&!onField.has(i));
-  if(miss.length&&G.sinceItem>=EVERY){const i=miss[0];G.objs.push({t:'item',z,lane:free[rnd()*free.length|0],i,k:P.right[i],done:false});G.sinceItem=0}else G.sinceItem++;
+  if(miss.length&&G.sinceItem>=EVERY){
+    const i=miss[0],lane=free[rnd()*free.length|0],other=free.filter(l=>l!==lane);
+    G.objs.push({t:'item',z,lane,i,k:P.right[i],done:false});G.sinceItem=0;
+    /* ao lado do item certo, quase sempre uma isca de outro produto */
+    if(other.length&&rnd()<.75){const d=decoys();G.objs.push({t:'item',z,lane:other[0],k:d[rnd()*d.length|0],wrong:true,done:false})}
+  }else{
+    G.sinceItem++;
+    if(free.length&&rnd()<.3){const d=decoys();G.objs.push({t:'item',z,lane:free[rnd()*free.length|0],k:d[rnd()*d.length|0],wrong:true,done:false})}
+  }
   G.waves++;
 }
 function setLane(d){
@@ -172,8 +184,18 @@ function setLane(d){
 function crash(o){
   o.done=true;G.hits++;G.time+=PENALTY;G.fuel=Math.max(0,G.fuel-25);G.slow=.7;G.blink=.9;sHit();say(`${o.l.join(' ')}! +5 s`,'bad');
   G.bursts.push({lane:o.lane,t:0,ok:false});
+  if(window.JUICE){const [x,y]=carPoint(o.lane);JUICE.bad(x,y,'+5 s',$('wrap'))}
+}
+/* ponto da tela onde o carro está, para o texto que sobe */
+function carPoint(lane){const r=cv.getBoundingClientRect();return [r.left+laneX(lane,1),r.top+Y1()-H*.16]}
+function trap(o){
+  o.done=true;G.wrong++;G.time+=PENALTY;G.fuel=Math.max(0,G.fuel-10);sBad();say(`${NAME[o.k]} não é do ${P.n}! +5 s`,'bad',2.2);
+  G.bursts.push({lane:o.lane,t:0,ok:false});
+  if(window.JUICE){const [x,y]=carPoint(o.lane);JUICE.bad(x,y,'✗ '+NAME[o.k]+' +5 s',$('wrap'))}
 }
 function take(o){
+  if(o.wrong)return trap(o);
+  if(window.JUICE){const [x,y]=carPoint(o.lane);JUICE.good(x,y,'✓ '+NAME[o.k],cv)}
   o.done=true;G.got[o.i]=true;G.fuel=Math.min(100,G.fuel+25);slots();sGood();
   const n=G.got.filter(Boolean).length;G.bursts.push({lane:o.lane,t:0,ok:true});
   if(n===4){say('Tanque cheio! Linha de chegada à frente.','good',3);sOpen()}else say(`Abasteceu! ${n} de 4`,'good');
@@ -191,7 +213,7 @@ function update(dt){
   if(G.fuel<=0){G.fuel=25;G.time+=PENALTY;G.tow++;sBad();say('Sem gasolina! Guincho: +5 s','bad',2.5)}
   while(G.nextZ<G.dist+SEE&&G.finishZ===null){
     wave(G.nextZ);G.nextZ+=gap();
-    if(allGot()&&!G.objs.some(o=>o.t==='item'&&!o.done)){G.finishZ=G.nextZ+gap();G.objs.push({t:'finish',z:G.finishZ,done:false});}
+    if(allGot()&&!G.objs.some(o=>o.t==='item'&&!o.wrong&&!o.done)){G.finishZ=G.nextZ+gap();G.objs.push({t:'finish',z:G.finishZ,done:false});}
   }
   for(const o of G.objs){
     if(o.done)continue;const d=o.z-G.dist;
@@ -203,17 +225,17 @@ function update(dt){
 function finish(won){
   if(G.state==='end')return;
   G.state='end';
-  run.total+=G.time;run.errors+=G.tow;run.hits+=G.hits;
+  run.total+=G.time;run.errors+=G.tow;run.hits+=G.hits;run.wrong+=G.wrong;
   $('timer').textContent=fmt(run.total);
   if(won)sWin();else sHit();
   const last=won&&run.i===PHASES.length-1;
   if(last){
     $('endT').textContent='Rotina completa!';
-    $('endD').innerHTML=`Tempo total: <b>${fmt(run.total)}</b><br>Batidas: ${run.hits} · Vezes sem gasolina: ${run.errors}`;
+    $('endD').innerHTML=`Tempo total: <b>${fmt(run.total)}</b><br>Itens errados: ${run.wrong} · Batidas: ${run.hits} · Vezes sem gasolina: ${run.errors}`;
     $('bAgain').textContent='Jogar de novo';
   }else if(won){
     $('endT').textContent=`${P.n}: concluído!`;
-    $('endD').innerHTML=`Tempo da fase: <b>${fmt(G.time)}</b><br>Batidas: ${G.hits}`;
+    $('endD').innerHTML=`Tempo da fase: <b>${fmt(G.time)}</b><br>Itens errados: ${G.wrong} · Batidas: ${G.hits}`;
     $('bAgain').textContent=`Próxima fase: ${PHASES[run.i+1].n}`;
   }else{
     $('endT').textContent='Tempo esgotado';
@@ -352,7 +374,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();setLan
 function load(){P=PHASES[run.i];reset();slots();$('timer').textContent=fmt(run.total);$('msg').textContent='';$('msg').className='';
   $('phase').textContent=`Fase ${run.i+1} de ${PHASES.length} · ${P.n}`}
 function overlay(id){for(const o of document.querySelectorAll('.ov'))o.classList.toggle('on',o.id===id)}
-function newRun(){run={i:0,total:0,errors:0,hits:0,done:[]}}
+function newRun(){run={i:0,total:0,errors:0,hits:0,wrong:0,done:[]}}
 function menu(){clearTimeout(countT);newRun();load();$('phase').textContent='';overlay('start')}
 function intro(){
   clearTimeout(countT);load();
@@ -381,7 +403,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(!TEST&&window.DBC&&DBC.token())DBC.sync();
 function btn(t,f){const b=document.createElement('button');b.className='sec';b.textContent=t;b.onclick=f;return b}
 function closeRun(){
-  const time=run.total,moves=run.errors+run.hits,note=$('endNote');
+  const time=run.total,moves=run.errors+run.hits+run.wrong,note=$('endNote');
   if(TEST){note.textContent='Modo de teste: não entra no ranking.';return menu}
   if(!RANKED){
     note.textContent='Partida rápida: não entra no ranking.';

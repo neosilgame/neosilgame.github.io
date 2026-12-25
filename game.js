@@ -1,8 +1,11 @@
 /* liga cada jogo à loja, ao modo e ao jogador escolhidos na tela inicial */
 (function(){
 "use strict";
-const GAME=document.currentScript.dataset.game,ctx=DBC.ls.get('dbc_ctx');
-if(!DBC.token()||!ctx||ctx.game!==GAME){location.replace('index.html');return}
+const GAME=document.currentScript.dataset.game;
+/* ?teste no endereço: abre sem login, como partida rápida, e nada é salvo */
+const TEST=/[?&]teste/.test(location.search);
+const ctx=TEST?{game:GAME,mode:'quick',storeName:'Modo de teste'}:DBC.ls.get('dbc_ctx');
+if(!TEST&&(!DBC.token()||!ctx||ctx.game!==GAME)){location.replace('index.html');return}
 const el=id=>document.getElementById(id),ranked=ctx.mode==='rank';
 /* rodada: o primeiro da fila é quem joga agora */
 const round=ranked?DBC.ls.get('dbc_round'):null;
@@ -22,7 +25,7 @@ el('bStart').onclick=()=>{audio();DBFX.intro(()=>GAME==='hair'?newMatch():regist
 const beats=(time,list)=>ranked&&list.length>0&&time<list[0].time;
 const input=el('pName');fill();
 const who=document.createElement('p');who.className='claim';
-who.textContent=ranked?`${ctx.storeName} · Vez de ${ctx.playerName} (${round.done.length+1} de ${round.done.length+round.queue.length})`:`${ctx.storeName} · Partida rápida (não entra no ranking)`;
+who.textContent=TEST?'Modo de teste · sem login: nada é salvo.':ranked?`${ctx.storeName} · Vez de ${ctx.playerName} (${round.done.length+1} de ${round.done.length+round.queue.length})`:`${ctx.storeName} · Partida rápida (não entra no ranking)`;
 input.before(who);
 el('bRank').style.display=ranked?'':'none';
 el('bClear').style.display='none';
@@ -33,6 +36,8 @@ if(ranked){
   el('bHub').onclick=()=>{round.queue.push(round.queue.shift());keepRound();location.reload()};
   const end=document.createElement('button');end.className='sec';end.textContent='Encerrar rodada';
   end.onclick=()=>go(round.done.length?'round':'players');el('bHub').parentNode.appendChild(end);
+}else if(TEST){
+  el('bHub').style.display='none';
 }else{
   el('bHub').textContent='Trocar jogo';el('bHub').onclick=()=>go('games');
 }
@@ -46,9 +51,9 @@ el('bAgain').onclick=()=>{
     else go('round');
   }
 };
-el('bYes').onclick=()=>{if(ranked)home();else go('games')};
+el('bYes').onclick=()=>{if(ranked||TEST)home();else go('games')};
 const menu=document.createElement('button');menu.className='sec';el('bAgain').after(menu);
-menu.textContent=ranked?'Encerrar rodada':'Menu';menu.onclick=()=>go(ranked?'round':'mode');
+menu.textContent=ranked?'Encerrar rodada':'Menu';menu.onclick=()=>go(ranked?'round':'mode');if(TEST)menu.style.display='none';
 /* registra a vez do jogador e prepara o botão do próximo */
 function turnDone(time,moves){
   if(!round.queue.length||round.queue[0].id!==ctx.player)return;
@@ -84,7 +89,7 @@ if(GAME==='hair'){
     if(ranked&&entry){
       DBC.addResult(ctx.player,GAME,entry.time,0);turnDone(entry.time,0);
       const list=board();$('fPlace').textContent=message(entry.time,list);showPoints(entry.time);renderRank($('fRank'),list,5,ctx.player);
-    }else{$('fPlace').textContent='Partida rápida: não entra no ranking.';$('fRank').innerHTML='';showPoints(null)}
+    }else{$('fPlace').textContent=TEST?'Modo de teste: não entra no ranking.':'Partida rápida: não entra no ranking.';$('fRank').innerHTML='';showPoints(null)}
     if(!ranked)$('fName').textContent='Parabéns!';
   };
   where=()=>{};
@@ -103,7 +108,7 @@ if(GAME==='hair'){
     originalFinish(ranked?ctx.player:null);
     if(concluded)DBFX.party({record});
     if(ranked)turnDone(concluded?time:null,moved);
-    if(!ranked){$('fRank').innerHTML='';$('fPlace').textContent='Partida rápida: não entra no ranking.';if(concluded)$('fName').textContent='Parabéns!';else $('fName').textContent='Quase lá!'}
+    if(!ranked){$('fRank').innerHTML='';$('fPlace').textContent=TEST?'Modo de teste: não entra no ranking.':'Partida rápida: não entra no ranking.';if(concluded)$('fName').textContent='Parabéns!';else $('fName').textContent='Quase lá!'}
     else if(concluded)$('fPlace').textContent=message(time,rank);
     showPoints(ranked&&concluded?time:null);
     concluded=false;
@@ -112,5 +117,5 @@ if(GAME==='hair'){
   el('rankv').querySelector('.txt').textContent=`${ctx.storeName} · menor tempo vence; no empate, menos jogadas.`;
 }
 document.documentElement.classList.add('pronto');
-DBC.sync();
+if(!TEST)DBC.sync();
 })();

@@ -197,13 +197,24 @@ const ITEM={
  d1:{t:'1 ao dia',l:['1','ao dia']}
 };
 const PRODS=[
+ {n:'Comprimido',img:'p_tablet',it:['bb','bt','zn','d1']},
  {n:'Shampoo',img:'p_shampoo',it:['so','cx','bio','ph56']},
  {n:'Condicionador',img:'p_cond',it:['so','cx','bx','ph45']},
- {n:'Sérum',img:'p_serum',it:['sb','ex','ph55','x2']},
- {n:'Comprimido',img:'p_tablet',it:['bb','bt','zn','d1']}
+ {n:'Sérum',img:'p_serum',it:['sb','ex','ph55','x2']}
 ];
-/* mesma arrumação inicial para todos os participantes (do fundo para o topo); o 5º pote começa vazio */
-const DEAL=[["x2", "ph45", "bt", "zn"], ["so", "ex", "sb", "bb"], ["cx", "ph56", "bx", "bio"], ["d1", "cx", "ph55", "so"]];
+/* arrumação inicial sorteada a cada partida (do fundo para o topo), para ninguém decorar a solução vendo o colega;
+   cada pote começa com no máximo 1 item do próprio produto, para a dificuldade ser parecida; o 5º pote começa vazio
+   (conferido em 300 sorteios: todos têm solução) */
+function deal(){
+  const all=PRODS.flatMap(p=>p.it);
+  const own=(pot,i)=>{const need=PRODS[i].it.slice();let n=0;for(const k of pot){const j=need.indexOf(k);if(j>=0){need.splice(j,1);n++}}return n};
+  for(let tries=0;tries<500;tries++){
+    for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+    const pots=[0,1,2,3].map(i=>all.slice(i*4,i*4+4));
+    if(pots.every((pot,i)=>own(pot,i)<=1))return pots;
+  }
+  return [["x2","ph45","bt","zn"],["so","ex","sb","bb"],["cx","ph56","bx","bio"],["d1","cx","ph55","so"]];
+}
 const LIMIT=300,STUDY=15,CAP=4,NP=5;
 
 /* ---------- armazenamento e som ---------- */
@@ -274,13 +285,14 @@ function lock(p){
     if(g!==gameId)return;
     $('pot'+p).classList.add('gold');$('tag'+p).classList.add('gold');own.forEach(b=>b.el.classList.add('gold'));
     sGold();if(state==='play')hint(`${PRODS[p].n} completo!`);
+    if(window.JUICE){const r=$('pot'+p).getBoundingClientRect();JUICE.good(r.left+r.width/2,r.top-10,'✓ '+PRODS[p].n,$('board'))}
   },260);
 }
 
 /* ---------- tabuleiro ---------- */
 function build(){
-  const bd=$('board');bd.innerHTML='';balls=[];
-  pots=Array.from({length:NP},(_,i)=>(DEAL[i]||[]).map(k=>{
+  const bd=$('board');bd.innerHTML='';balls=[];const start=deal();
+  pots=Array.from({length:NP},(_,i)=>(start[i]||[]).map(k=>{
     const el=document.createElement('div');el.className='ball';el.dataset.k=k;bd.appendChild(el);const b={k,el,x:0,y:0};balls.push(b);return b}));
   for(let i=0;i<NP;i++){
     const pot=document.createElement('div');pot.className='pot'+(i===4?' apoio':'');pot.id='pot'+i;bd.appendChild(pot);
@@ -348,7 +360,7 @@ function move(from,to,start){
   if(solved())win();
   return true;
 }
-function reject(msg,b){sNope();hint(msg);if(b){b.el.classList.remove('nope');void b.el.offsetWidth;b.el.classList.add('nope')}}
+function reject(msg,b){sNope();hint(msg);if(b){b.el.classList.remove('nope');void b.el.offsetWidth;b.el.classList.add('nope')}else if(window.JUICE)JUICE.shake($('board'))}
 
 /* ---------- toque e arrasto ---------- */
 const point=e=>{const r=$('board').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -431,7 +443,7 @@ function countdown(){
 function study(){gameId++;state='study';lastSec=0;$('sGrid').innerHTML=cards();sT0=now();show('study');countdown()}
 function begin(){
   clearTimeout(endTimer);gameId++;done=[false,false,false,false];state='play';moves=0;elapsed=0;sel=-1;drag=null;lastSec=0;
-  show(null);build();layout();hint();info();t0=now();clock();sPick();
+  show(null);build();layout();hint();info();t0=now();clock();sPick();if(window.JUICE)JUICE.reset();
 }
 function cards(){return PRODS.map(p=>`<div class="pc"><img src="${IMG[p.img]||''}" alt=""><b>${p.n}</b><ul>${p.it.map(k=>`<li>${ITEM[k].t}</li>`).join('')}</ul></div>`).join('')}
 function finish(id){
@@ -498,9 +510,10 @@ drawMute();$('startImg').src=IMG.m4||'';
 window.__t={get s(){return{state,screen,moves,elapsed,sel,done:done.slice(),pots:pots.map(p=>p.map(b=>b.k)),G,rank}},skip(sec){t0-=sec*1000;tick()},skipStudy(sec){sT0-=sec*1000;tick()},
   center(p,j){const s=pots[p];const k=j==null?s.length-1:j;const q=slotPos(p,Math.max(0,k)),r=$('board').getBoundingClientRect();return{x:r.left+q.x+G.d/2,y:r.top+q.y+G.d/2}}};
 </script>
-<script src="version.js?v=2.4"></script>
-<script src="app.js?v=2.4" onerror="location.replace('index.html')"></script>
-<script src="fx.js?v=2.4" onerror="location.replace('index.html')"></script>
-<script src="game.js?v=2.4" data-game="comp" onerror="location.replace('index.html')"></script>
+<script src="version.js?v=2.5"></script>
+<script src="app.js?v=2.5" onerror="location.replace('index.html')"></script>
+<script src="juice.js?v=2.5"></script>
+<script src="fx.js?v=2.5" onerror="location.replace('index.html')"></script>
+<script src="game.js?v=2.5" data-game="comp" onerror="location.replace('index.html')"></script>
 </body>
 </html>
